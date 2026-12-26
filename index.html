@@ -923,26 +923,34 @@ function renderCategories() {
 }
 
 // --- Корзина предзаказа ---
-window.toggleCartItem = function(idx, qtyLabel, mult) {
+// --- Корзина предзаказа (счётчик шагом 0,5 л и 50 г) ---
+window.changeCartQty = function(idx, delta) {
   const item = catalog[idx];
   if (!item) return;
-  const key = `${idx}_${qtyLabel}`;
-  const existing = cart.findIndex(c => c.key === key);
-  if (existing >= 0) {
-    cart.splice(existing, 1);
-  } else {
+  const existingIdx = cart.findIndex(c => c.idx === idx);
+  if (existingIdx >= 0) {
+    cart[existingIdx].mult = Math.round((cart[existingIdx].mult + delta) * 10) / 10;
+    if (cart[existingIdx].mult <= 0) cart.splice(existingIdx, 1);
+  } else if (delta > 0) {
     cart.push({
-      key,
+      idx,
       name: item.name,
       tap: item.tap,
-      qtyLabel,
-      multiplier: mult,
+      section: item.section,
+      mult: delta,
       unitPrice: Number(item.price) || 0
     });
   }
   updateCartUI();
   renderCards();
 };
+
+function formatQty(section, mult) {
+  if (section === "beer") {
+    return `${String(mult).replace(".", ",")} л`;
+  }
+  return `${Math.round(mult * 100)} г`;
+}
 
 function updateCartUI() {
   const bar = document.getElementById("cartBar");
@@ -951,7 +959,7 @@ function updateCartUI() {
     return;
   }
   bar.classList.add("visible");
-  const total = Math.round(cart.reduce((sum, c) => sum + c.unitPrice * c.multiplier, 0));
+  const total = Math.round(cart.reduce((sum, c) => sum + c.unitPrice * c.mult, 0));
   document.getElementById("cartCountText").textContent = `В предзаказе: ${cart.length} поз.`;
   document.getElementById("cartTotalText").textContent = `Ориентировочно: ${total} ₽`;
 }
@@ -964,10 +972,10 @@ document.getElementById("clearCartBtn").addEventListener("click", () => {
 
 document.getElementById("sendCartBtn").addEventListener("click", () => {
   if (!cart.length) return;
-  const total = Math.round(cart.reduce((sum, c) => sum + c.unitPrice * c.multiplier, 0));
-  const lines = cart.map((c, i) => `${i + 1}. ${c.name} (${c.tap}) — ${c.qtyLabel.replace("+ ", "")} (~${Math.round(c.unitPrice * c.multiplier)} ₽)`);
+  const total = Math.round(cart.reduce((sum, c) => sum + c.unitPrice * c.mult, 0));
+  const lines = cart.map((c, i) => `${i + 1}. ${c.name} (${c.tap}) — ${formatQty(c.section, c.mult)} (~${Math.round(c.unitPrice * c.mult)} ₽)`);
   const msg = `Здравствуйте! Хочу оформить предзаказ в Mr&Mrs Beer (ул. Парусная, 7):\n\n${lines.join("\n")}\n\nИтого ориентировочно: ${total} ₽`;
-  window.open(`https://t.me/+79933618908?text=${encodeURIComponent(msg)}`, "_blank");
+  window.open(`https://t.me{encodeURIComponent(msg)}`, "_blank");
 });
 
 function renderCards() {
@@ -1009,18 +1017,19 @@ function renderCards() {
       ? `<span class="badge-status badge-new">NEW</span>`
       : isOut ? `<span class="badge-status badge-out">Закончилось</span>` : "";
 
-    const vols = item.section === "beer"
-      ? [{ label: "+ 0,5 л", m: 0.5 }, { label: "+ 1 л", m: 1 }, { label: "+ 1,5 л", m: 1.5 }, { label: "+ 2 л", m: 2 }]
-      : [{ label: "+ 50 г", m: 0.5 }, { label: "+ 100 г", m: 1 }, { label: "+ 200 г", m: 2 }];
+    const step = 0.5;
+    const stepLabel = item.section === "beer" ? "0,5 л" : "50 г";
+    const inCart = cart.find(c => c.idx === item._idx);
 
-    const orderBtnsHTML = isOut ? "" : `
-      <div class="order-row">
-        ${vols.map(v => {
-          const active = cart.some(c => c.key === `${item._idx}_${v.label}`);
-          return `<button class="vol-btn ${active ? "in-cart" : ""}" onclick="toggleCartItem(${item._idx}, '${v.label}', ${v.m})">${active ? "✓ " + v.label.replace("+ ", "") : v.label}</button>`;
-        }).join("")}
-      </div>
-    `;
+    const orderBtnsHTML = isOut ? "" : inCart
+      ? `<div class="order-row">
+           <button class="vol-btn" onclick="changeCartQty(${item._idx}, -${step})">− ${stepLabel}</button>
+           <button class="vol-btn in-cart" onclick="changeCartQty(${item._idx}, ${step})">✓ ${formatQty(item.section, inCart.mult)}</button>
+           <button class="vol-btn" onclick="changeCartQty(${item._idx}, ${step})">+ ${stepLabel}</button>
+         </div>`
+      : `<div class="order-row">
+           <button class="vol-btn" onclick="changeCartQty(${item._idx}, ${step})">+ В заказ (${stepLabel})</button>
+         </div>`;
 
     return `
       <div class="card ${isNew ? "is-new" : ""} ${isOut ? "is-out" : ""}">
@@ -1049,6 +1058,7 @@ function renderCards() {
     `;
   }).join("");
 }
+
 
 // --- Скрытая кнопка копирования поста о новинках (тройной клик по логотипу) ---
 let tapClicks = 0, tapTimer = null;
