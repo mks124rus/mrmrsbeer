@@ -1,552 +1,290 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Mr&Mrs Beer — Краны и новинки</title>
-<style>
-  :root {
-    --bg: #121417;
-    --surface: #1b1f24;
-    --border: #2c323b;
-    --text: #f3f5f7;
-    --text-muted: #9aa3af;
-    --accent: #f59e0b;
-    --accent-soft: rgba(245, 158, 11, 0.14);
-    --green: #10b981;
-    --red: #ef4444;
-    --tg: #26A5E4;
-    --radius: 14px;
-  }
-
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    background-color: var(--bg);
-    color: var(--text);
-    line-height: 1.45;
-    padding-bottom: 44px;
-  }
-
-  .container {
-    max-width: 980px;
-    margin: 0 auto;
-    padding: 0 14px;
-  }
-
-  header {
-    background: linear-gradient(180deg, #1a1e24 0%, #121417 100%);
-    border-bottom: 1px solid var(--border);
-    padding: 16px 0 14px;
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    backdrop-filter: blur(10px);
-  }
-
-  .header-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 12px;
-  }
-
-  .brand h1 {
-    font-size: 1.32rem;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    color: var(--text);
-  }
-
-  .brand h1 span {
-    color: var(--accent);
-  }
-
-  .brand p {
-    font-size: 0.8rem;
-    color: var(--text-muted);
-    margin-top: 2px;
-  }
-
-  .btn-tg-mini {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: rgba(38, 165, 228, 0.16);
-    color: #5bc4f7;
-    border: 1px solid rgba(38, 165, 228, 0.35);
-    font-size: 0.78rem;
-    font-weight: 700;
-    padding: 6px 11px;
-    border-radius: 999px;
-    text-decoration: none;
-    white-space: nowrap;
-  }
-
-  .main-tabs {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-  }
-
-  .tab-btn {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    color: var(--text-muted);
-    padding: 11px 10px;
-    border-radius: 10px;
-    font-size: 0.9rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.15s ease;
-    text-align: center;
-  }
-
-  .tab-btn.active {
-    background: var(--accent);
-    color: #111;
-    border-color: var(--accent);
-  }
-
-  /* Блок НОВИНКИ СРАЗУ НА ВХОДЕ */
-  .new-spotlight {
-    margin: 16px 0 6px;
-    background: linear-gradient(135deg, rgba(239, 68, 68, 0.14) 0%, rgba(245, 158, 11, 0.08) 100%);
-    border: 1px solid rgba(239, 68, 68, 0.38);
-    border-radius: var(--radius);
-    padding: 14px;
-  }
-
-  .spotlight-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 10px;
-  }
-
-  .spotlight-title {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 0.98rem;
-    font-weight: 800;
-    color: #fff;
-  }
-
-  .spotlight-pill {
-    background: var(--red);
-    color: #fff;
-    font-size: 0.68rem;
-    font-weight: 800;
-    padding: 3px 7px;
-    border-radius: 6px;
-    text-transform: uppercase;
-  }
-
-  .spotlight-scroll {
-    display: flex;
-    gap: 10px;
-    overflow-x: auto;
-    padding-bottom: 4px;
-    scrollbar-width: none;
-  }
-
-  .spotlight-scroll::-webkit-scrollbar {
-    display: none;
-  }
-
-  .spot-card {
-    min-width: 245px;
-    max-width: 270px;
-    flex-shrink: 0;
-    background: #171a1f;
-    border: 1px solid rgba(239, 68, 68, 0.35);
-    border-radius: 12px;
-    padding: 11px 12px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 8px;
-    cursor: pointer;
-    transition: transform 0.15s ease;
-  }
-
-  .spot-card:active {
-    transform: scale(0.98);
-  }
-
-  .spot-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .spot-tap {
-    font-size: 0.72rem;
-    font-weight: 800;
-    color: var(--accent);
-    background: rgba(245, 158, 11, 0.14);
-    padding: 2px 7px;
-    border-radius: 5px;
-  }
-
-  .spot-price {
-    font-size: 0.92rem;
-    font-weight: 800;
-    color: #fff;
-  }
-
-  .spot-name {
-    font-size: 0.96rem;
-    font-weight: 700;
-    color: var(--text);
-  }
-
-  .spot-desc {
-    font-size: 0.78rem;
-    color: var(--text-muted);
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  .controls {
-    margin: 14px 0;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .search-row {
-    display: flex;
-    gap: 8px;
-  }
-
-  .search-input {
-    flex: 1;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    color: var(--text);
-    padding: 11px 14px;
-    border-radius: 10px;
-    font-size: 0.92rem;
-    outline: none;
-  }
-
-  .search-input:focus {
-    border-color: var(--accent);
-  }
-
-  .toggle-avail {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    color: var(--text-muted);
-    padding: 0 12px;
-    border-radius: 10px;
-    font-size: 0.8rem;
-    font-weight: 600;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-
-  .toggle-avail.active {
-    background: rgba(16, 185, 129, 0.14);
-    color: #34d399;
-    border-color: rgba(16, 185, 129, 0.4);
-  }
-
-  .chips {
-    display: flex;
-    gap: 7px;
-    overflow-x: auto;
-    padding-bottom: 4px;
-    scrollbar-width: none;
-  }
-
-  .chips::-webkit-scrollbar {
-    display: none;
-  }
-
-  .chip {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    color: var(--text-muted);
-    padding: 6px 12px;
-    border-radius: 999px;
-    font-size: 0.8rem;
-    font-weight: 600;
-    white-space: nowrap;
-    cursor: pointer;
-  }
-
-  .chip.active {
-    background: var(--accent-soft);
-    color: var(--accent);
-    border-color: var(--accent);
-  }
-
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-    gap: 14px;
-  }
-
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    position: relative;
-    transition: opacity 0.2s ease, border-color 0.2s ease;
-  }
-
-  .card.is-new {
-    border-color: rgba(239, 68, 68, 0.55);
-    box-shadow: 0 4px 20px rgba(239, 68, 68, 0.1);
-  }
-
-  .card.sold-out {
-    opacity: 0.54;
-    filter: grayscale(0.55);
-  }
-
-  .card-media {
-    position: relative;
-    width: 100%;
-    height: 152px;
-    overflow: hidden;
-    background: #16191e;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .card-media img,
-  .card-media svg {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-
-  .media-badges {
-    position: absolute;
-    top: 10px;
-    left: 10px;
-    right: 10px;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 6px;
-    pointer-events: none;
-  }
-
-  .tap-num {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(18, 20, 23, 0.86);
-    backdrop-filter: blur(6px);
-    color: var(--accent);
-    font-weight: 800;
-    font-size: 0.76rem;
-    padding: 4px 9px;
-    border-radius: 7px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-  }
-
-  .badge-new {
-    display: inline-block;
-    background: var(--red);
-    color: #fff;
-    font-size: 0.7rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    padding: 4px 8px;
-    border-radius: 7px;
-    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.45);
-  }
-
-  .badge-soldout {
-    display: inline-block;
-    background: #374151;
-    color: #f9fafb;
-    border: 1px solid #4b5563;
-    font-size: 0.7rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    padding: 4px 8px;
-    border-radius: 7px;
-  }
-
-  .card-body {
-    padding: 14px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    flex: 1;
-    gap: 10px;
-  }
-
-  .card-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 10px;
-  }
-
-  .card-title {
-    font-size: 1.04rem;
-    font-weight: 700;
-    color: var(--text);
-  }
-
-  .card-sub {
-    font-size: 0.78rem;
-    color: var(--accent);
-    font-weight: 600;
-    margin-top: 2px;
-  }
-
-  .price-box {
-    text-align: right;
-    flex-shrink: 0;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid var(--border);
-    padding: 6px 10px;
-    border-radius: 10px;
-  }
-
-  .price-val {
-    font-size: 1.12rem;
-    font-weight: 800;
-    color: var(--text);
-  }
-
-  .price-unit {
-    font-size: 0.7rem;
-    color: var(--text-muted);
-    display: block;
-  }
-
-  .card-desc {
-    font-size: 0.84rem;
-    color: #c5ccd6;
-  }
-
-  .specs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 2px;
-  }
-
-  .spec-tag {
-    background: #14171b;
-    border: 1px solid var(--border);
-    color: var(--text-muted);
-    font-size: 0.74rem;
-    padding: 3px 8px;
-    border-radius: 6px;
-  }
-
-  .footer-info {
-    margin-top: 28px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 18px;
-    font-size: 0.86rem;
-    color: var(--text-muted);
-  }
-
-  .footer-info h3 {
-    color: var(--text);
-    font-size: 1.02rem;
-    margin-bottom: 10px;
-  }
-
-  .schedule-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 8px;
-    margin: 12px 0 16px;
-  }
-
-  .schedule-item {
-    background: #14171b;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 9px 12px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 0.82rem;
-  }
-
-  .schedule-item span:first-child {
-    color: var(--text-muted);
-  }
-
-  .schedule-item span:last-child {
-    color: var(--text);
-    font-weight: 700;
-  }
-
-  .schedule-item.day-off span:last-child {
-    color: var(--red);
-  }
-
-  .contact-buttons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 12px;
-  }
-
-  .btn-contact {
-    flex: 1;
-    min-width: 200px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 12px 16px;
-    border-radius: 11px;
-    font-size: 0.9rem;
-    font-weight: 700;
-    text-decoration: none;
-    text-align: center;
-  }
-
-  .btn-telegram {
-    background: var(--tg);
-    color: #fff;
-  }
-
-  .btn-phone {
-    background: #242930;
-    color: var(--text);
-    border: 1px solid var(--border);
-  }
-
-  .empty-state {
-    text-align: center;
-    padding: 40px 20px;
-    color: var(--text-muted);
-    grid-column: 1 / -1;
-  }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mr&amp;Mrs Beer — Краны и деликатесы | Красноярск, ул. Парусная, 7</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #181b22;
+      --surface-2: #222631;
+      --border: #2c313f;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --new: #ef4444;
+      --ok: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 40px;
+    }
+    .container { max-width: 980px; margin: 0 auto; padding: 0 16px; }
+    header {
+      background: linear-gradient(180deg, #161922 0%, #0f1115 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 0 14px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand h1 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: #fff;
+    }
+    .brand h1 span { color: var(--accent); }
+    .subtitle {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .subtitle .live-dot { color: var(--ok); font-weight: 600; }
+    .header-actions { display: flex; gap: 8px; }
+    .btn-tg {
+      background: #229ed9;
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-tg:hover { opacity: 0.92; }
+
+    /* Loader state (prevents flash of stale fallback data) */
+    .loader-box {
+      text-align: center;
+      padding: 64px 16px;
+      color: var(--muted);
+    }
+    .spinner {
+      width: 38px;
+      height: 38px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 14px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Fresh New Arrivals Spotlight */
+    .new-spotlight {
+      margin-top: 18px;
+      background: linear-gradient(135deg, rgba(239,68,68,0.14), rgba(245,158,11,0.08));
+      border: 1px solid rgba(239,68,68,0.45);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .new-spotlight-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #fca5a5;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .new-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 10px;
+    }
+    .new-mini-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .new-mini-card:hover { transform: translateY(-2px); border-color: var(--new); }
+    .new-mini-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .new-mini-name { font-weight: 700; font-size: 0.92rem; color: #fff; }
+    .new-mini-price { font-weight: 700; color: var(--accent); font-size: 0.9rem; margin-top: 4px; }
+
+    /* Tabs & Filters */
+    .controls { margin-top: 18px; display: flex; flex-direction: column; gap: 10px; }
+    .tabs { display: flex; gap: 8px; }
+    .tab-btn {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #111;
+      border-color: var(--accent);
+    }
+    .search-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .search-input {
+      flex: 1;
+      min-width: 200px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+    }
+    .only-avail-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .only-avail-btn.active {
+      border-color: var(--ok);
+      color: var(--ok);
+      background: rgba(16,185,129,0.1);
+    }
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+    .chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--surface-2); color: #fff; border-color: var(--accent); }
+
+    /* Cards Grid */
+    .grid {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.2s;
+    }
+    .card.is-new { border-color: rgba(239,68,68,0.7); }
+    .card.is-out { opacity: 0.52; }
+    .card-cover {
+      height: 118px;
+      position: relative;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+    .card-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .badge-tap {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(15,17,21,0.85);
+      color: #fff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 7px;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .badge-status {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 7px;
+      letter-spacing: 0.4px;
+    }
+    .badge-new { background: var(--new); color: #fff; }
+    .badge-out { background: #374151; color: #d1d5db; }
+    .card-body { padding: 14px; flex: 1; display: flex; flex-direction: column; }
+    .card-style { font-size: 0.76rem; color: var(--accent); font-weight: 600; text-transform: uppercase; }
+    .card-title { font-size: 1.05rem; font-weight: 700; margin: 4px 0 6px; color: #fff; }
+    .card-desc { font-size: 0.86rem; color: var(--muted); flex: 1; }
+    .card-meta {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .specs { font-size: 0.8rem; color: var(--muted); }
+    .price { font-size: 1.12rem; font-weight: 800; color: var(--accent); }
+
+    /* Footer */
+    footer {
+      margin-top: 32px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      font-size: 0.88rem;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .footer h3 { font-size: 0.98rem; margin-bottom: 8px; color: #fff; }
+    .hours-list { list-style: none; color: var(--muted); }
+    .hours-list li { margin-bottom: 4px; }
+    .hours-list .closed { color: #f87171; font-weight: 600; }
+    .footer-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    .btn-call {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #fff;
+      text-decoration: none;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+  </style>
 </head>
 <body>
 
@@ -554,794 +292,326 @@
   <div class="container">
     <div class="header-top">
       <div class="brand">
-        <h1>Mr<span>&</span>Mrs Beer</h1>
-        <p id="syncStatus">📍 Красноярск, ул. Парусная, 7</p>
+        <h1>Mr<span>&amp;</span>Mrs Beer</h1>
+        <div class="subtitle" id="statusLine">📍 Красноярск, ул. Парусная, 7</div>
       </div>
-      <a href="https://t.me/+79933618908" target="_blank" rel="noopener" class="btn-tg-mini">✈️ Предзаказ в ТГ</a>
-    </div>
-    <div class="main-tabs">
-      <button class="tab-btn active" data-section="beer">🍺 Наши краны</button>
-      <button class="tab-btn" data-section="hits">🔥 Топ-закуски</button>
+      <div class="header-actions">
+        <a class="btn-tg" href="https://t.me/+79933618908" target="_blank" rel="noopener">✈️ Предзаказ в ТГ</a>
+      </div>
     </div>
   </div>
 </header>
 
 <main class="container">
-  <!-- Витрина новинок — видна сразу при открытии -->
-  <section id="newSpotlight" class="new-spotlight" style="display:none;">
-    <div class="spotlight-header">
-      <div class="spotlight-title">
-        <span class="spotlight-pill">NEW</span>
-        <span>Свежие новинки сегодня</span>
+  <div id="loaderBox" class="loader-box">
+    <div class="spinner"></div>
+    <div>Загружаем актуальные краны и наличие...</div>
+  </div>
+
+  <div id="appContent" style="display:none;">
+    <section id="newSpotlight" class="new-spotlight" style="display:none;">
+      <div class="new-spotlight-title">🔥 Свежие новинки сегодня</div>
+      <div id="newStrip" class="new-strip"></div>
+    </section>
+
+    <div class="controls">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="Розлив">🍺 Наши краны</button>
+        <button class="tab-btn" data-tab="Топ-закуски">🦑 Топ-закуски</button>
+      </div>
+      <div class="search-row">
+        <input id="searchInput" class="search-input" type="search" placeholder="Поиск по названию или вкусу..." />
+        <button id="onlyAvailBtn" class="only-avail-btn">✓ Только в наличии</button>
+      </div>
+      <div id="chipsRow" class="chips"></div>
+    </div>
+
+    <div id="cardsGrid" class="grid"></div>
+  </div>
+
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <h3>📍 Mr&amp;Mrs Beer</h3>
+        <p style="color:var(--muted);">г. Красноярск, ул. Парусная, 7</p>
+        <div class="footer-btns">
+          <a class="btn-tg" href="https://t.me/+79933618908" target="_blank" rel="noopener">Написать в Telegram</a>
+          <a class="btn-call" href="tel:+79933618908">📞 +7 993 361-89-08</a>
+        </div>
+      </div>
+      <div>
+        <h3>🕒 График работы</h3>
+        <ul class="hours-list">
+          <li class="closed">Пн: выходной</li>
+          <li>Вт – Чт: 14:00 – 21:00</li>
+          <li>Пт – Сб: 11:00 – 22:00</li>
+          <li>Вс: 12:00 – 22:00</li>
+        </ul>
       </div>
     </div>
-    <div class="spotlight-scroll" id="spotlightList"></div>
-  </section>
-
-  <div class="controls">
-    <div class="search-row">
-      <input type="text" id="searchInput" class="search-input" placeholder="Поиск по сорту, вкусу или стилю...">
-      <button id="onlyAvailBtn" class="toggle-avail" title="Скрыть закончившиеся позиции">Только в наличии</button>
-    </div>
-    <div class="chips" id="filterChips"></div>
-  </div>
-
-  <div class="grid" id="cardsGrid"></div>
-
-  <div class="footer-info">
-    <h3>Mr&Mrs Beer • Красноярск, ул. Парусная, 7</h3>
-    <p>Цены на розлив указаны за 1 литр (без учёта тары), на весовые деликатесы — за 100 г.</p>
-
-    <div class="schedule-grid">
-      <div class="schedule-item day-off"><span>Понедельник</span><span>Выходной</span></div>
-      <div class="schedule-item"><span>Вторник — Четверг</span><span>14:00 – 21:00</span></div>
-      <div class="schedule-item"><span>Пятница — Суббота</span><span>11:00 – 22:00</span></div>
-      <div class="schedule-item"><span>Воскресенье</span><span>12:00 – 22:00</span></div>
-    </div>
-
-    <p>🎁 Копите и списывайте бонусы на кассе через наш Telegram-бот «БонусПлюс».</p>
-
-    <div class="contact-buttons">
-      <a href="https://t.me/+79933618908" target="_blank" rel="noopener" class="btn-contact btn-telegram">✈️ Написать в Telegram (предзаказ)</a>
-      <a href="tel:+79933618908" class="btn-contact btn-phone">📞 +7 (993) 361-89-08</a>
-    </div>
-  </div>
+  </footer>
 </main>
 
 <script>
-const GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSlcRH4M0Nbbc-tmUSxOMJzMDbnrLIpWsj_KyB_oFrOGo7JJDAi4TZm7pwDsz28-U2_dDdymFPDrYBU/pub?gid=761338646&single=true&output=csv";
+  // Вставь сюда опубликованную CSV-ссылку из Google Таблицы в одну сплошную строку:
+  const GOOGLE_SHEET_CSV_URL = "const GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSlcRH4M0Nbbc-tmUSxOMJzMDbnrLIpWsj_KyB_oFrOGo7JJDAi4TZm7pwDsz28-U2_dDdymFPDrYBU/pub?gid=761338646&single=true&output=csv";";
 
-const FALLBACK_CATALOG = [
-  {
-    "section": "beer",
-    "tap": "Кран 12",
-    "name": "Хмель и порядок",
-    "style": "Пилснер (Pilsner)",
-    "category": "Светлое",
-    "price": 345,
-    "unit": "за 1 л",
-    "abv": "4,8%",
-    "og": "12%",
-    "status": "Новинка",
-    "visual": "lager",
-    "image": "",
-    "desc": "Свежая новинка: хрустящий светлый пилснер с чистым солодовым телом и приятным травянистым хмелем."
-  },
-  {
-    "section": "beer",
-    "tap": "Кран 20",
-    "name": "Жигулёвское (Сибирская пивоварня)",
-    "style": "Светлое классическое",
-    "category": "Светлое",
-    "price": 210,
-    "unit": "за 1 л",
-    "abv": "4,5%",
-    "og": "11%",
-    "status": "Новинка",
-    "visual": "lager",
-    "image": "",
-    "desc": "Классический советский рецепт в свежем исполнении: чистый солодовый вкус и умеренная хмелевая горчинка."
-  },
-  {
-    "section": "beer",
-    "tap": "Кран 1",
-    "name": "Васька Фирменное",
-    "style": "Светлый лагер",
-    "category": "Светлое",
-    "price": 255,
-    "unit": "за 1 л",
-    "abv": "4,5%",
-    "og": "11%",
-    "status": "В наличии",
-    "visual": "lager",
-    "image": "",
-    "desc": "Классический мягкий светлый лагер с чистым солодовым вкусом и лёгкой освежающей горчинкой в послевкусии."
-  },
-  {
-    "section": "beer",
-    "tap": "Кран 2",
-    "name": "Васька Рыжее",
-    "style": "Полутёмный лагер",
-    "category": "Полутёмное",
-    "price": 255,
-    "unit": "за 1 л",
-    "abv": "4,7%",
-    "og": "12%",
-    "status": "В наличии",
-    "visual": "amber",
-    "image": "",
-    "desc": "Янтарно-медный сорт с приятными карамельными нотками обжаренного солода и бархатистым телом."
-  },
-  {
-    "section": "beer",
-    "tap": "Кран 3",
-    "name": "Васька Чёрное",
-    "style": "Тёмное нефильтрованное",
-    "category": "Тёмное",
-    "price": 255,
-    "unit": "за 1 л",
-    "abv": "4,5%",
-    "og": "12%",
-    "status": "В наличии",
-    "visual": "dark",
-    "image": "",
-    "desc": "Лёгкое тёмное нефильтрованное пиво с мягким вкусом жжёного солода, корочки чёрного хлеба и без лишней тяжести."
-  },
-  {
-    "section": "beer",
-    "tap": "Кран 4",
-    "name": "Васька Пшеничное",
-    "style": "Пшеничное нефильтрованное",
-    "category": "Пшеничное",
-    "price": 255,
-    "unit": "за 1 л",
-    "abv": "4,5%",
-    "og": "12%",
-    "status": "В наличии",
-    "visual": "wheat",
-    "image": "",
-    "desc": "Освежающее пшеничное пиво с характерными фруктово-банановыми оттенками и мягкой хлебной кислинкой."
-  },
-  {
-    "section": "beer",
-    "tap": "Кран 5",
-    "name": "Kruzhkovec Пшеничное",
-    "style": "Нефильтрованное живое",
-    "category": "Пшеничное",
-    "price": 325,
-    "unit": "за 1 л",
-    "abv": "4,5%",
-    "og": "12%",
-    "status": "В наличии",
-    "visual": "wheat",
-    "image": "",
-    "desc": "Плотное нефильтрованное пшеничное с густой пенной шапкой, пряными нотками гвоздики и мягким послевкусием."
-  },
-  {
-    "section": "beer",
-    "tap": "Кран 7",
-    "name": "Festhaus Helles",
-    "style": "Немецкий светлый лагер",
-    "category": "Светлое",
-    "price": 395,
-    "unit": "за 1 л",
-    "abv": "4,5%",
-    "og": "12%",
-    "status": "В наличии",
-    "visual": "lager",
-    "image": "",
-    "desc": "Благородный светлый хеллес в баварском стиле с округлым солодовым профилем и деликатным цветочным хмелем."
-  },
-  {
-    "section": "beer",
-    "tap": "Кран 9",
-    "name": "Ostrovica IPA",
-    "style": "India Pale Ale (Крафт)",
-    "category": "Крафт / IPA",
-    "price": 570,
-    "unit": "за 1 л",
-    "abv": "6,5%",
-    "og": "16%",
-    "status": "В наличии",
-    "visual": "ipa",
-    "image": "",
-    "desc": "Яркий охмелённый крафт с насыщенным ароматом тропических фруктов, грейпфрута, хвои и уверенной хмелевой горчинкой."
-  },
-  {
-    "section": "beer",
-    "tap": "Кран 10",
-    "name": "Kruzhkovec Чешское",
-    "style": "Светлый пилснер",
-    "category": "Светлое",
-    "price": 325,
-    "unit": "за 1 л",
-    "abv": "4,5%",
-    "og": "12%",
-    "status": "В наличии",
-    "visual": "lager",
-    "image": "",
-    "desc": "Классическое чешское светлое с выразительной благородной хмелевой горчинкой и чистым золотистым цветом."
-  },
-  {
-    "section": "beer",
-    "tap": "Кран 11",
-    "name": "Абаканское Лёгкое",
-    "style": "Светлое непастеризованное",
-    "category": "Светлое",
-    "price": 220,
-    "unit": "за 1 л",
-    "abv": "4,0%",
-    "og": "11%",
-    "status": "В наличии",
-    "visual": "lager",
-    "image": "",
-    "desc": "Легендарная сибирская классика: очень питкое, лёгкое и свежее светлое пиво с мягким вкусом."
-  },
-  {
-    "section": "beer",
-    "tap": "Кран 14",
-    "name": "Lager Понедельник",
-    "style": "Крафтовый лагер",
-    "category": "Крафт / IPA",
-    "price": 370,
-    "unit": "за 1 л",
-    "abv": "5,0%",
-    "og": "12,5%",
-    "status": "В наличии",
-    "visual": "ipa",
-    "image": "",
-    "desc": "Светлый крафтовый лагер с чистым профилем, лёгкой хмелевой ароматикой и сбалансированной горчинкой."
-  },
-  {
-    "section": "beer",
-    "tap": "Кран 15",
-    "name": "Weizen Вторник",
-    "style": "Крафтовый вайцен",
-    "category": "Пшеничное",
-    "price": 370,
-    "unit": "за 1 л",
-    "abv": "5,2%",
-    "og": "13%",
-    "status": "В наличии",
-    "visual": "wheat",
-    "image": "",
-    "desc": "Насыщенный пшеничный эль с ярким ароматом спелого банана, цитрусовой цедры и бархатной текстурой."
-  },
-  {
-    "section": "beer",
-    "tap": "Кран 17",
-    "name": "Krušovice Светлое",
-    "style": "Чешский светлый лагер",
-    "category": "Светлое",
-    "price": 340,
-    "unit": "за 1 л",
-    "abv": "4,2%",
-    "og": "10,3%",
-    "status": "В наличии",
-    "visual": "lager",
-    "image": "",
-    "desc": "Лёгкий чешский сорт с мягким солодовым вкусом, приятной сладостью и деликатным хмелевым финишем."
-  },
-  {
-    "section": "beer",
-    "tap": "Кран 18",
-    "name": "Томское Фирменное",
-    "style": "Светлое классическое",
-    "category": "Светлое",
-    "price": 220,
-    "unit": "за 1 л",
-    "abv": "4,0%",
-    "og": "11%",
-    "status": "В наличии",
-    "visual": "lager",
-    "image": "",
-    "desc": "Проверенное временем светлое пиво с мягким хлебно-солодовым вкусом и лёгкой питкостью."
-  },
-  {
-    "section": "beer",
-    "tap": "Кран 21",
-    "name": "HopfenBerg Blass",
-    "style": "Светлое лёгкое",
-    "category": "Светлое",
-    "price": 190,
-    "unit": "за 1 л",
-    "abv": "4,1%",
-    "og": "11%",
-    "status": "В наличии",
-    "visual": "lager",
-    "image": "",
-    "desc": "Максимально лёгкий, освежающий светлый сорт на каждый день без лишней горечи и плотности."
-  },
-  {
-    "section": "beer",
-    "tap": "Кран 22",
-    "name": "Крюгер 1876 Честная традиция",
-    "style": "Светлое классическое",
-    "category": "Светлое",
-    "price": 220,
-    "unit": "за 1 л",
-    "abv": "4,5%",
-    "og": "11,5%",
-    "status": "В наличии",
-    "visual": "lager",
-    "image": "",
-    "desc": "Традиционный светлый лагер с насыщенным солодовым вкусом, золотистым цветом и стойкой пеной."
-  },
-  {
-    "section": "beer",
-    "tap": "Кран 23",
-    "name": "Лимонад Классический",
-    "style": "Безалкогольный напиток",
-    "category": "Лимонад",
-    "price": 99,
-    "unit": "за 1 л",
-    "abv": "0,0%",
-    "og": "—",
-    "status": "В наличии",
-    "visual": "lemonade",
-    "image": "",
-    "desc": "Освежающий газированный лимонад с ярким цитрусовым вкусом детства — отлично утоляет жажду."
-  },
-  {
-    "section": "beer",
-    "tap": "Свободный кран",
-    "name": "Балтика Brew Заводной Крик",
-    "style": "Вишнёвый эль / крик",
-    "category": "Фруктовое / Вишня",
-    "price": 320,
-    "unit": "за 1 л",
-    "abv": "5,1%",
-    "og": "12%",
-    "status": "Закончилось",
-    "visual": "cherry",
-    "image": "",
-    "desc": "Лёгкий фруктовый эль с насыщенным ароматом спелой вишни, нотками вишнёвой косточки и лёгкой ванильной сладостью."
-  },
-  {
-    "section": "hits",
-    "tap": "Морепродукты",
-    "name": "Щупальца кальмара вяленые (ДВ)",
-    "style": "Премиум деликатес",
-    "category": "Морепродукты",
-    "price": 725,
-    "unit": "за 100 г",
-    "abv": "Отборные",
-    "og": "Без глазури",
-    "status": "Новинка",
-    "visual": "squid",
-    "image": "",
-    "desc": "Натуральные упругие щупальца дальневосточного кальмара. Плотные, мясистые, без лишней влаги и химии."
-  },
-  {
-    "section": "hits",
-    "tap": "Рыбная витрина",
-    "name": "Вобла вяленая (тушка с икрой)",
-    "style": "Классика к пенному",
-    "category": "Рыба",
-    "price": 300,
-    "unit": "за 100 г",
-    "abv": "С икрой",
-    "og": "Малосольная",
-    "status": "В наличии",
-    "visual": "fish",
-    "image": "",
-    "desc": "Отборная икряная вобла правильной просушки: жирная, ароматная, легко чистится и идеально подходит к светлому лагеру."
-  },
-  {
-    "section": "hits",
-    "tap": "Рыбная витрина",
-    "name": "Хариус вяленый х/к",
-    "style": "Сибирский деликатес",
-    "category": "Рыба",
-    "price": 275,
-    "unit": "за 100 г",
-    "abv": "Холодное копчение",
-    "og": "Сибирь",
-    "status": "В наличии",
-    "visual": "fish",
-    "image": "",
-    "desc": "Нежное белое мясо сибирского хариуса с тонким ароматом натурального холодного копчения."
-  },
-  {
-    "section": "hits",
-    "tap": "Рыбная витрина",
-    "name": "Корюшка вяленая (с икрой)",
-    "style": "Дальневосточная",
-    "category": "Рыба",
-    "price": 350,
-    "unit": "за 100 г",
-    "abv": "С икрой",
-    "og": "Отборная",
-    "status": "В наличии",
-    "visual": "fish",
-    "image": "",
-    "desc": "Ароматная дальневосточная корюшка с икрой и фирменным свежим «огуречным» запахом."
-  },
-  {
-    "section": "hits",
-    "tap": "Сибирская дичь",
-    "name": "Оленина сыровяленая (в ассортименте)",
-    "style": "Северный деликатес",
-    "category": "Мясо и дичь",
-    "price": 235,
-    "unit": "за 100 г",
-    "abv": "100% оленина",
-    "og": "Специи / классика",
-    "status": "В наличии",
-    "visual": "meat",
-    "image": "",
-    "desc": "Натуральная сыровяленая оленина с можжевельником, перцем и брусникой. Постное, насыщенное мясо с благородным вкусом дичи."
-  },
-  {
-    "section": "hits",
-    "tap": "Мясная витрина",
-    "name": "Карпаччо из мяса / птицы",
-    "style": "Сыровяленое филе",
-    "category": "Мясо и дичь",
-    "price": 235,
-    "unit": "за 100 г",
-    "abv": "Нежное",
-    "og": "Специи",
-    "status": "В наличии",
-    "visual": "meat",
-    "image": "",
-    "desc": "Сочное вяленое филе со смесью ароматных перцев и чеснока — нежное и в меру пряное."
-  },
-  {
-    "section": "hits",
-    "tap": "Сырная полка",
-    "name": "Сырные шарики хрустящие",
-    "style": "Сыр запечённый",
-    "category": "Сыры",
-    "price": 220,
-    "unit": "за 100 г",
-    "abv": "Хрустящие",
-    "og": "Сливочный вкус",
-    "status": "В наличии",
-    "visual": "cheese",
-    "image": "",
-    "desc": "Воздушные хрустящие шарики из натурального сыра — тают во рту и идеально подходят к любому пиву."
+  // Запасной каталог на случай полного отсутствия интернета (без устаревших статусов)
+  const FALLBACK_CATALOG = [
+    { section: "Розлив", tap: "Кран 1", name: "Blass", style: "Светлый лагер", filter: "Светлое", desc: "Лёгкий освежающий светлый лагер с мягкой хмелевой горчинкой.", abv: "4.5%", og: "11%", price: "190 ₽ / л", status: "В наличии", icon: "lager", image: "" },
+    { section: "Розлив", tap: "Кран 2", name: "Васька Светлое", style: "Классический лагер", filter: "Светлое", desc: "Сбалансированное светлое пиво с чистым солодовым вкусом.", abv: "4.7%", og: "12%", price: "255 ₽ / л", status: "В наличии", icon: "lager", image: "" },
+    { section: "Розлив", tap: "Кран 3", name: "Васька Пшеничное", style: "Пшеничное нефильтрованное", filter: "Пшеничное", desc: "Мягкое пшеничное пиво с нотками банана и гвоздики.", abv: "5.0%", og: "12.5%", price: "255 ₽ / л", status: "В наличии", icon: "wheat", image: "" },
+    { section: "Розлив", tap: "Кран 4", name: "Васька Чёрное", style: "Тёмный лагер", filter: "Тёмное", desc: "Лёгкое тёмное пиво с карамельно-шоколадным послевкусием.", abv: "4.5%", og: "12%", price: "255 ₽ / л", status: "В наличии", icon: "dark", image: "" },
+    { section: "Розлив", tap: "Кран 5", name: "Абаканское", style: "Сибирский лагер", filter: "Светлое", desc: "Классический свежий лагер с лёгкой горчинкой.", abv: "4.8%", og: "12%", price: "220 ₽ / л", status: "В наличии", icon: "lager", image: "" },
+    { section: "Розлив", tap: "Кран 6", name: "Томское фирменное", style: "Светлый лагер", filter: "Светлое", desc: "Мягкий томский лагер с приятной солодовой сладостью.", abv: "4.5%", og: "11%", price: "220 ₽ / л", status: "В наличии", icon: "lager", image: "" },
+    { section: "Розлив", tap: "Кран 7", name: "Крюгер 1876", style: "Светлый лагер", filter: "Светлое", desc: "Традиционный светлый лагер с насыщенным зерновым вкусом.", abv: "5.0%", og: "12%", price: "220 ₽ / л", status: "В наличии", icon: "lager", image: "" },
+    { section: "Розлив", tap: "Кран 8", name: "Жигулёвское", style: "Светлый лагер", filter: "Светлое", desc: "Знакомая классика с лёгкой хмелевой сухостью.", abv: "4.5%", og: "11%", price: "210 ₽ / л", status: "В наличии", icon: "lager", image: "" },
+    { section: "Розлив", tap: "Кран 9", name: "Kruzhkovec Чешское", style: "Чешский пилснер", filter: "Светлое", desc: "Пиво с выраженным жатецким хмелем и плотной пеной.", abv: "4.9%", og: "12%", price: "325 ₽ / л", status: "В наличии", icon: "lager", image: "" },
+    { section: "Розлив", tap: "Кран 10", name: "Kruzhkovec Пшеничное", style: "Вайцен", filter: "Пшеничное", desc: "Освежающее нефильтрованное пшеничное с фруктовым ароматом.", abv: "5.1%", og: "12.5%", price: "325 ₽ / л", status: "В наличии", icon: "wheat", image: "" },
+    { section: "Розлив", tap: "Кран 11", name: "Хмель и порядок", style: "Светлый лагер", filter: "Светлое", desc: "Ароматный хмелевой лагер с чистым сухим финишем.", abv: "4.9%", og: "12%", price: "345 ₽ / л", status: "В наличии", icon: "lager", image: "" },
+    { section: "Розлив", tap: "Кран 12", name: "Lager Понедельник", style: "Крафтовый лагер", filter: "Светлое", desc: "Питкий хмелевой лагер для лёгкого старта недели.", abv: "4.8%", og: "12%", price: "370 ₽ / л", status: "В наличии", icon: "lager", image: "" },
+    { section: "Розлив", tap: "Кран 13", name: "Weizen Вторник", style: "Немецкий вайцен", filter: "Пшеничное", desc: "Бархатное пшеничное пиво с ярким профилем спелого банана.", abv: "5.2%", og: "13%", price: "370 ₽ / л", status: "В наличии", icon: "wheat", image: "" },
+    { section: "Розлив", tap: "Кран 14", name: "Ostrovica IPA", style: "India Pale Ale", filter: "Крафт", desc: "Яркий крафтовый IPA с нотами тропических фруктов, грейпфрута и хвои.", abv: "6.5%", og: "16%", price: "570 ₽ / л", status: "В наличии", icon: "ipa", image: "" },
+    { section: "Розлив", tap: "Свободный кран", name: "Балтика Brew Заводной Крик", style: "Вишнёвый эль", filter: "Фруктовое", desc: "Сладковато-терпкий вишнёвый эль с нотками косточки и ванили.", abv: "5.1%", og: "13%", price: "320 ₽ / л", status: "Закончилось", icon: "cherry", image: "" },
+    { section: "Топ-закуски", tap: "Витрина 1", name: "Щупальца кальмара вяленые", style: "Премиум морепродукты", filter: "Рыба и море", desc: "Натуральные плотные щупальца без лишней влаги.", abv: "—", og: "—", price: "725 ₽ / 100 г", status: "Новинка", icon: "squid", image: "" },
+    { section: "Топ-закуски", tap: "Витрина 1", name: "Вобла вяленая с икрой", style: "Классика к пенному", filter: "Рыба и море", desc: "Отборная икряная тушка идеального посола.", abv: "—", og: "—", price: "300 ₽ / 100 г", status: "В наличии", icon: "fish", image: "" },
+    { section: "Топ-закуски", tap: "Витрина 1", name: "Хариус вяленый", style: "Сибирский деликатес", filter: "Рыба и море", desc: "Нежное жирное мясо северной рыбы.", abv: "—", og: "—", price: "350 ₽ / 100 г", status: "В наличии", icon: "fish", image: "" },
+    { section: "Топ-закуски", tap: "Витрина 2", name: "Оленина сыровяленая", style: "Сибирское мясо", filter: "Мясо и сыр", desc: "Фирменная таёжная оленина со специями.", abv: "—", og: "—", price: "265 ₽ / 100 г", status: "В наличии", icon: "meat", image: "" },
+    { section: "Топ-закуски", tap: "Витрина 2", name: "Карпаччо из птицы / мяса", style: "Мясной снек", filter: "Мясо и сыр", desc: "Тонкие пряные ломтики вяленого мяса.", abv: "—", og: "—", price: "220 ₽ / 100 г", status: "В наличии", icon: "meat", image: "" },
+    { section: "Топ-закуски", tap: "Витрина 2", name: "Сырные шарики копчёные", style: "Сырная закуска", filter: "Мясо и сыр", desc: "Хрустящие воздушные сырные шарики к светлому пиву.", abv: "—", og: "—", price: "220 ₽ / 100 г", status: "В наличии", icon: "cheese", image: "" }
+  ];
+
+  let catalog = [];
+  let activeTab = "Розлив";
+  let activeFilter = "Все";
+  let onlyAvail = false;
+
+  function normalizeDriveUrl(url) {
+    if (!url) return "";
+    const u = url.trim();
+    const m = u.match(/\/d\/([a-zA-Z0-9_-]+)/) || u.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+    if (u.includes("drive.google.com") && m) {
+      return `https://lh3.googleusercontent.com/d/${m[1]}=w800`;
+    }
+    return u;
   }
-];
 
-let CATALOG = [...FALLBACK_CATALOG];
-let currentSection = "beer";
-let currentCategory = "Все";
-let searchQuery = "";
-let onlyAvailable = false;
+  function getArtworkSVG(type) {
+    const palettes = {
+      lager: ["#f59e0b", "#78350f", "🍺"],
+      wheat: ["#fbbf24", "#92400e", "🌾"],
+      amber: ["#ea580c", "#7c2d12", "琥"],
+      dark: ["#4b5563", "#111827", "🖤"],
+      ipa: ["#10b981", "#064e3b", "🌿"],
+      cherry: ["#e11d48", "#881337", "🍒"],
+      lemonade: ["#eab308", "#713f12", "🍋"],
+      fish: ["#38bdf8", "#0c4a6e", "🐟"],
+      redfish: ["#fb7185", "#881337", "🍣"],
+      squid: ["#f472b6", "#831843", "🦑"],
+      meat: ["#ef4444", "#7f1d1d", "🥩"],
+      cheese: ["#facc15", "#854d0e", "🧀"],
+      bread: ["#d97706", "#78350f", "🥖"]
+    };
+    const [c1, c2, emoji] = palettes[(type || "").toLowerCase()] || ["#f59e0b", "#1f2937", "🍺"];
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='400' height='160' viewBox='0 0 400 160'>
+      <defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>
+        <stop offset='0%' stop-color='${c1}' stop-opacity='0.35'/>
+        <stop offset='100%' stop-color='${c2}' stop-opacity='0.85'/>
+      </linearGradient></defs>
+      <rect width='400' height='160' fill='url(#g)'/>
+      <text x='50%' y='56%' dominant-baseline='middle' text-anchor='middle' font-size='48'>${emoji}</text>
+    </svg>`;
+    return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+  }
 
-const tabs = document.querySelectorAll(".tab-btn");
-const chipsContainer = document.getElementById("filterChips");
-const cardsGrid = document.getElementById("cardsGrid");
-const searchInput = document.getElementById("searchInput");
-const onlyAvailBtn = document.getElementById("onlyAvailBtn");
-const syncStatus = document.getElementById("syncStatus");
-const newSpotlight = document.getElementById("newSpotlight");
-const spotlightList = document.getElementById("spotlightList");
-
-function parseCSV(text) {
-  const rows = [];
-  let row = [];
-  let val = "";
-  let inQuotes = false;
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    const next = text[i + 1];
-    if (ch === '"' && inQuotes && next === '"') {
-      val += '"';
-      i++;
-    } else if (ch === '"') {
-      inQuotes = !inQuotes;
-    } else if (ch === ',' && !inQuotes) {
-      row.push(val.trim());
-      val = "";
-    } else if ((ch === '\n' || ch === '\r') && !inQuotes) {
-      if (ch === '\r' && next === '\n') i++;
-      row.push(val.trim());
+  function parseCSV(text) {
+    const rows = [];
+    let cur = "", inQuotes = false, row = [];
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i], next = text[i + 1];
+      if (ch === '"' && inQuotes && next === '"') { cur += '"'; i++; }
+      else if (ch === '"') { inQuotes = !inQuotes; }
+      else if (ch === ',' && !inQuotes) { row.push(cur.trim()); cur = ""; }
+      else if ((ch === '
+' || ch === '
+') && !inQuotes) {
+        if (ch === '
+' && next === '
+') i++;
+        row.push(cur.trim());
+        if (row.some(cell => cell !== "")) rows.push(row);
+        row = []; cur = "";
+      } else { cur += ch; }
+    }
+    if (cur !== "" || row.length) {
+      row.push(cur.trim());
       if (row.some(cell => cell !== "")) rows.push(row);
-      row = [];
-      val = "";
-    } else {
-      val += ch;
     }
+    if (rows.length < 2) return [];
+    return rows.slice(1).map(r => {
+      const secRaw = (r[0] || "Розлив").trim();
+      const section = (secRaw === "Розлив") ? "Розлив" : "Топ-закуски";
+      return {
+        section,
+        tap: r[1] || "",
+        name: r[2] || "",
+        style: r[3] || "",
+        filter: r[4] || (section === "Розлив" ? "Светлое" : "Закуски"),
+        desc: r[5] || "",
+        abv: r[6] || "—",
+        og: r[7] || "—",
+        price: r[8] || "",
+        status: r[9] || "В наличии",
+        icon: r[10] || "lager",
+        image: normalizeDriveUrl(r[11] || "")
+      };
+    }).filter(item => item.name);
   }
-  if (val !== "" || row.length > 0) {
-    row.push(val.trim());
-    if (row.some(cell => cell !== "")) rows.push(row);
+
+  function statusRank(st) {
+    const s = (st || "").toLowerCase();
+    if (s.includes("новин")) return 0;
+    if (s.includes("законч")) return 2;
+    return 1;
   }
-  return rows;
-}
 
-function normalizeImageUrl(url) {
-  if (!url) return "";
-  const u = url.trim();
-  const driveMatch = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([a-zA-Z0-9_-]+)/);
-  if (driveMatch && driveMatch[1]) {
-    return "https://drive.google.com/thumbnail?id=" + driveMatch[1] + "&sz=w800";
-  }
-  return u;
-}
-
-async function loadFromGoogleSheet() {
-  if (!GOOGLE_SHEET_CSV_URL) return;
-  try {
-    const sep = GOOGLE_SHEET_CSV_URL.includes("?") ? "&" : "?";
-    const res = await fetch(GOOGLE_SHEET_CSV_URL + sep + "t=" + Date.now());
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    const csvText = await res.text();
-    const parsed = parseCSV(csvText);
-    if (parsed.length < 2) return;
-
-    const loaded = parsed.slice(1).map(cols => ({
-      section: (cols[0] || "beer").toLowerCase(),
-      tap: cols[1] || "",
-      name: cols[2] || "",
-      style: cols[3] || "",
-      category: cols[4] || "Другое",
-      price: cols[5] || "0",
-      unit: cols[6] || "за 1 л",
-      abv: cols[7] || "—",
-      og: cols[8] || "—",
-      status: cols[9] || "В наличии",
-      visual: (cols[10] || "lager").toLowerCase(),
-      image: normalizeImageUrl(cols[11] || ""),
-      desc: cols[12] || ""
-    })).filter(item => item.name !== "");
-
-    if (loaded.length > 0) {
-      CATALOG = loaded;
-      syncStatus.textContent = "📍 ул. Парусная, 7 • обновлено онлайн";
-      renderSpotlight();
-      renderChips();
-      renderCards();
-    }
-  } catch (err) {
-    console.warn("Не удалось загрузить Google Таблицу, показаны встроенные данные:", err);
-  }
-}
-
-function renderSpotlight() {
-  const newItems = CATALOG.filter(i => i.status.toLowerCase().includes("новин"));
-  if (!newItems.length) {
-    newSpotlight.style.display = "none";
-    return;
-  }
-  newSpotlight.style.display = "block";
-  spotlightList.innerHTML = newItems.map(item => `
-    <div class="spot-card" onclick="jumpToItem('${item.section}', '${item.name.replace(/'/g, "\'")}')">
-      <div>
-        <div class="spot-top">
-          <span class="spot-tap">${item.tap}</span>
-          <span class="spot-price">${item.price} ₽ <small style="font-weight:500;color:#9aa3af;font-size:0.72rem;">${item.unit}</small></span>
-        </div>
-        <div class="spot-name" style="margin-top:6px;">${item.name}</div>
+  function renderSpotlight() {
+    const news = catalog.filter(i => (i.status || "").toLowerCase().includes("новин"));
+    const box = document.getElementById("newSpotlight");
+    const strip = document.getElementById("newStrip");
+    if (!news.length) { box.style.display = "none"; return; }
+    box.style.display = "block";
+    strip.innerHTML = news.map((item, idx) => `
+      <div class="new-mini-card" data-sec="${item.section}" data-name="${item.name.replace(/"/g, '&quot;')}">
+        <div class="new-mini-head"><span>${item.tap || item.section}</span><span style="color:#f87171;font-weight:700;">NEW</span></div>
+        <div class="new-mini-name">${item.name}</div>
+        <div class="new-mini-price">${item.price}</div>
       </div>
-      <div class="spot-desc">${item.desc}</div>
-    </div>
-  `).join("");
-}
-
-function jumpToItem(section, name) {
-  currentSection = section;
-  currentCategory = "Все";
-  tabs.forEach(t => t.classList.toggle("active", t.dataset.section === section));
-  renderChips();
-  renderCards();
-  const target = Array.from(document.querySelectorAll(".card")).find(el => el.dataset.name === name);
-  if (target) {
-    target.scrollIntoView({ behavior: "smooth", block: "center" });
-  }
-}
-
-function getArtworkSVG(type) {
-  const presets = {
-    lager: { c1: "#f59e0b", c2: "#b45309", bg: "#291d0c", foam: "#fef3c7", icon: "beer" },
-    wheat: { c1: "#fbbf24", c2: "#d97706", bg: "#2b210e", foam: "#fffbeb", icon: "beer" },
-    amber: { c1: "#ea580c", c2: "#9a3412", bg: "#2a150b", foam: "#fed7aa", icon: "beer" },
-    dark:  { c1: "#451a03", c2: "#1c0a00", bg: "#17110e", foam: "#e7e5e4", icon: "beer" },
-    ipa:   { c1: "#f97316", c2: "#c2410c", bg: "#1f2414", foam: "#fef3c7", icon: "hop" },
-    cherry:{ c1: "#e11d48", c2: "#881337", bg: "#290d16", foam: "#ffe4e6", icon: "beer" },
-    lemonade: { c1: "#84cc16", c2: "#eab308", bg: "#162412", foam: "#ecfccb", icon: "citrus" },
-    fish:  { c1: "#38bdf8", c2: "#0284c7", bg: "#0f1e29", foam: "#e0f2fe", icon: "fish" },
-    redfish: { c1: "#fb7185", c2: "#e11d48", bg: "#291218", foam: "#ffe4e6", icon: "fish" },
-    squid: { c1: "#f472b6", c2: "#db2777", bg: "#261322", foam: "#fce7f3", icon: "squid" },
-    meat:  { c1: "#ef4444", c2: "#991b1b", bg: "#261111", foam: "#fee2e2", icon: "meat" },
-    cheese:{ c1: "#facc15", c2: "#ca8a04", bg: "#26200c", foam: "#fef9c3", icon: "cheese" }
-  };
-  const p = presets[type] || presets.lager;
-  const uid = "g_" + type + "_" + Math.random().toString(36).slice(2, 7);
-
-  let glyph = "";
-  if (p.icon === "beer" || p.icon === "hop") {
-    glyph = `
-      <g transform="translate(155, 24)">
-        <rect x="14" y="24" width="52" height="74" rx="10" fill="url(#${uid}_liq)" stroke="${p.foam}" stroke-width="2.5"/>
-        <path d="M66 38 h12 a10 10 0 0 1 10 10 v24 a10 10 0 0 1 -10 10 h-12" fill="none" stroke="${p.foam}" stroke-width="4"/>
-        <path d="M12 26 c0 -10 12 -14 20 -10 c6 -8 22 -8 28 0 c8 -4 18 2 16 12 z" fill="${p.foam}"/>
-        <circle cx="30" cy="54" r="2.2" fill="${p.foam}" opacity="0.75"/>
-        <circle cx="44" cy="68" r="3" fill="${p.foam}" opacity="0.6"/>
-        <circle cx="52" cy="46" r="1.8" fill="${p.foam}" opacity="0.8"/>
-      </g>`;
-  } else if (p.icon === "citrus") {
-    glyph = `
-      <g transform="translate(160, 30)">
-        <circle cx="40" cy="46" r="36" fill="url(#${uid}_liq)" stroke="${p.foam}" stroke-width="3"/>
-        <circle cx="40" cy="46" r="26" fill="none" stroke="${p.foam}" stroke-width="1.5" stroke-dasharray="6 5"/>
-        <path d="M40 12 v68 M6 46 h68 M16 22 l48 48 M64 22 l-48 48" stroke="${p.foam}" stroke-width="1.5" opacity="0.7"/>
-      </g>`;
-  } else if (p.icon === "fish") {
-    glyph = `
-      <g transform="translate(142, 34)">
-        <path d="M16 42 C36 14, 78 14, 98 42 C78 70, 36 70, 16 42 Z" fill="url(#${uid}_liq)" stroke="${p.foam}" stroke-width="2.5"/>
-        <path d="M96 42 L118 22 L112 42 L118 62 Z" fill="${p.c1}" stroke="${p.foam}" stroke-width="2"/>
-        <circle cx="34" cy="38" r="3.5" fill="${p.foam}"/>
-        <path d="M52 28 C58 36, 58 48, 52 56 M66 26 C72 36, 72 48, 66 58" fill="none" stroke="${p.foam}" stroke-width="2" opacity="0.75"/>
-      </g>`;
-  } else if (p.icon === "squid") {
-    glyph = `
-      <g transform="translate(154, 22)">
-        <path d="M46 12 L68 54 L24 54 Z" fill="url(#${uid}_liq)" stroke="${p.foam}" stroke-width="2.5" stroke-linejoin="round"/>
-        <path d="M30 54 C26 74, 18 86, 22 98 M40 54 C38 76, 36 90, 40 102 M52 54 C54 76, 56 90, 52 102 M62 54 C66 74, 74 86, 70 98" fill="none" stroke="${p.foam}" stroke-width="3" stroke-linecap="round"/>
-      </g>`;
-  } else if (p.icon === "meat") {
-    glyph = `
-      <g transform="translate(148, 32)">
-        <rect x="12" y="18" width="84" height="52" rx="22" fill="url(#${uid}_liq)" stroke="${p.foam}" stroke-width="2.5"/>
-        <path d="M26 36 C42 28, 64 46, 82 34 M28 52 C46 44, 62 60, 80 50" fill="none" stroke="${p.foam}" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
-      </g>`;
-  } else {
-    glyph = `
-      <g transform="translate(150, 30)">
-        <path d="M14 62 L54 20 L92 62 Z" fill="url(#${uid}_liq)" stroke="${p.foam}" stroke-width="2.5" stroke-linejoin="round"/>
-        <rect x="14" y="62" width="78" height="22" rx="4" fill="${p.c2}" stroke="${p.foam}" stroke-width="2"/>
-        <circle cx="44" cy="50" r="5" fill="${p.bg}" opacity="0.6"/>
-        <circle cx="62" cy="54" r="4" fill="${p.bg}" opacity="0.6"/>
-        <circle cx="34" cy="72" r="4.5" fill="${p.bg}" opacity="0.6"/>
-      </g>`;
+    `).join("");
+    strip.querySelectorAll(".new-mini-card").forEach(el => {
+      el.addEventListener("click", () => {
+        activeTab = el.dataset.sec;
+        activeFilter = "Все";
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === activeTab));
+        renderChips();
+        renderCards();
+        const target = [...document.querySelectorAll(".card")].find(c => c.dataset.name === el.dataset.name);
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    });
   }
 
-  return `
-    <svg viewBox="0 0 400 160" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
-      <defs>
-        <linearGradient id="${uid}_bg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="${p.bg}"/>
-          <stop offset="100%" stop-color="#121417"/>
-        </linearGradient>
-        <linearGradient id="${uid}_liq" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="${p.c1}"/>
-          <stop offset="100%" stop-color="${p.c2}"/>
-        </linearGradient>
-      </defs>
-      <rect width="400" height="160" fill="url(#${uid}_bg)"/>
-      <circle cx="330" cy="25" r="95" fill="${p.c1}" opacity="0.09"/>
-      <circle cx="60" cy="145" r="80" fill="${p.c2}" opacity="0.12"/>
-      ${glyph}
-    </svg>
-  `;
-}
+  function renderChips() {
+    const items = catalog.filter(i => i.section === activeTab);
+    const filters = ["Все", ...new Set(items.map(i => i.filter).filter(Boolean))];
+    if (!filters.includes(activeFilter)) activeFilter = "Все";
+    const row = document.getElementById("chipsRow");
+    row.innerHTML = filters.map(f => `<button class="chip ${f === activeFilter ? 'active' : ''}" data-filter="${f}">${f}</button>`).join("");
+    row.querySelectorAll(".chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeFilter = btn.dataset.filter;
+        renderChips();
+        renderCards();
+      });
+    });
+  }
 
-function renderChips() {
-  const items = CATALOG.filter(i => i.section === currentSection);
-  const categories = ["Все", ...new Set(items.map(i => i.category))];
-  chipsContainer.innerHTML = categories.map(cat => `
-    <button class="chip ${cat === currentCategory ? "active" : ""}" data-cat="${cat}">${cat}</button>
-  `).join("");
+  function renderCards() {
+    const q = document.getElementById("searchInput").value.trim().toLowerCase();
+    const list = catalog
+      .filter(i => i.section === activeTab)
+      .filter(i => activeFilter === "Все" || i.filter === activeFilter)
+      .filter(i => !onlyAvail || !(i.status || "").toLowerCase().includes("законч"))
+      .filter(i => !q || (i.name + " " + i.style + " " + i.desc).toLowerCase().includes(q))
+      .sort((a, b) => statusRank(a.status) - statusRank(b.status));
 
-  chipsContainer.querySelectorAll(".chip").forEach(btn => {
+    const grid = document.getElementById("cardsGrid");
+    if (!list.length) {
+      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:32px;">Ничего не найдено по выбранным фильтрам.</div>`;
+      return;
+    }
+
+    grid.innerHTML = list.map(item => {
+      const st = (item.status || "").toLowerCase();
+      const isNew = st.includes("новин");
+      const isOut = st.includes("законч");
+      const fallbackSvg = getArtworkSVG(item.icon);
+      const imgSrc = item.image || fallbackSvg;
+      const specsHtml = item.section === "Розлив"
+        ? `Алко: <b>${item.abv}</b> • Плотн.: <b>${item.og}</b>`
+        : `${item.filter}`;
+
+      return `
+        <article class="card ${isNew ? 'is-new' : ''} ${isOut ? 'is-out' : ''}" data-name="${item.name.replace(/"/g, '&quot;')}">
+          <div class="card-cover">
+            <img src="${imgSrc}" alt="${item.name.replace(/"/g, '&quot;')}" onerror="this.onerror=null;this.src='${fallbackSvg}';" />
+            ${item.tap ? `<span class="badge-tap">${item.tap}</span>` : ''}
+            ${isNew ? `<span class="badge-status badge-new">NEW</span>` : ''}
+            ${isOut ? `<span class="badge-status badge-out">ЗАКОНЧИЛОСЬ</span>` : ''}
+          </div>
+          <div class="card-body">
+            <div class="card-style">${item.style}</div>
+            <h2 class="card-title">${item.name}</h2>
+            <p class="card-desc">${item.desc}</p>
+            <div class="card-meta">
+              <div class="specs">${specsHtml}</div>
+              <div class="price">${item.price}</div>
+            </div>
+          </div>
+        </article>
+      `;
+    }).join("");
+  }
+
+  async function initApp() {
+    const loader = document.getElementById("loaderBox");
+    const app = document.getElementById("appContent");
+    const statusLine = document.getElementById("statusLine");
+
+    if (GOOGLE_SHEET_CSV_URL && GOOGLE_SHEET_CSV_URL.startsWith("http")) {
+      try {
+        const sep = GOOGLE_SHEET_CSV_URL.includes("?") ? "&" : "?";
+        const res = await fetch(GOOGLE_SHEET_CSV_URL + sep + "_ts=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const csvText = await res.text();
+        const parsed = parseCSV(csvText);
+        if (parsed.length > 0) {
+          catalog = parsed;
+          statusLine.innerHTML = '📍 ул. Парусная, 7 • <span class="live-dot">обновлено онлайн</span>';
+        } else {
+          catalog = FALLBACK_CATALOG;
+        }
+      } catch (e) {
+        catalog = FALLBACK_CATALOG;
+      }
+    } else {
+      catalog = FALLBACK_CATALOG;
+    }
+
+    loader.style.display = "none";
+    app.style.display = "block";
+    renderSpotlight();
+    renderChips();
+    renderCards();
+  }
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
     btn.addEventListener("click", () => {
-      currentCategory = btn.dataset.cat;
+      activeTab = btn.dataset.tab;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
       renderChips();
       renderCards();
     });
   });
-}
 
-function getStatusRank(status) {
-  const st = status.toLowerCase();
-  if (st.includes("новин")) return 0;      // Новинки всегда первыми
-  if (st.includes("законч")) return 2;     // Закончилось всегда в конце
-  return 1;                                // Обычное наличие в середине
-}
-
-function renderCards() {
-  const q = searchQuery.trim().toLowerCase();
-  const filtered = CATALOG.filter(item => {
-    if (item.section !== currentSection) return false;
-    const isSoldOut = item.status.toLowerCase().includes("законч");
-    if (onlyAvailable && isSoldOut) return false;
-    if (currentCategory !== "Все" && item.category !== currentCategory) return false;
-    if (q) {
-      const hay = `${item.name} ${item.style} ${item.desc} ${item.tap}`.toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
-    return true;
-  });
-
-  // Сортировка: Новинки -> В наличии -> Закончилось
-  filtered.sort((a, b) => getStatusRank(a.status) - getStatusRank(b.status));
-
-  if (!filtered.length) {
-    cardsGrid.innerHTML = `<div class="empty-state">Ничего не найдено. Попробуйте сбросить фильтр или изменить запрос.</div>`;
-    return;
-  }
-
-  cardsGrid.innerHTML = filtered.map(item => {
-    const st = item.status.toLowerCase();
-    const isSoldOut = st.includes("законч");
-    const isNew = st.includes("новин");
-
-    let rightBadge = "";
-    if (isSoldOut) {
-      rightBadge = `<span class="badge-soldout">Закончилось</span>`;
-    } else if (isNew) {
-      rightBadge = `<span class="badge-new">New</span>`;
-    }
-
-    const imgUrl = normalizeImageUrl(item.image);
-    const fallbackSVG = encodeURIComponent(getArtworkSVG(item.visual));
-    const mediaHTML = imgUrl
-      ? `<img src="${imgUrl}" alt="${item.name}" loading="lazy" onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,${fallbackSVG}';">`
-      : getArtworkSVG(item.visual);
-
-    return `
-      <article class="card ${isSoldOut ? "sold-out" : ""} ${isNew ? "is-new" : ""}" data-name="${item.name.replace(/"/g, '&quot;')}">
-        <div class="card-media">
-          ${mediaHTML}
-          <div class="media-badges">
-            <span class="tap-num">${item.tap}</span>
-            ${rightBadge}
-          </div>
-        </div>
-        <div class="card-body">
-          <div>
-            <div class="card-header">
-              <div>
-                <h2 class="card-title">${item.name}</h2>
-                <div class="card-sub">${item.style}</div>
-              </div>
-              <div class="price-box">
-                <span class="price-val">${item.price} ₽</span>
-                <span class="price-unit">${item.unit}</span>
-              </div>
-            </div>
-            <p class="card-desc" style="margin-top: 10px;">${item.desc}</p>
-          </div>
-          <div class="specs">
-            <span class="spec-tag">${item.section === 'beer' ? 'Алк: ' + item.abv : item.abv}</span>
-            <span class="spec-tag">${item.section === 'beer' ? 'Плотн: ' + item.og : item.og}</span>
-          </div>
-        </div>
-      </article>
-    `;
-  }).join("");
-}
-
-tabs.forEach(tab => {
-  tab.addEventListener("click", () => {
-    tabs.forEach(t => t.classList.remove("active"));
-    tab.classList.add("active");
-    currentSection = tab.dataset.section;
-    currentCategory = "Все";
-    renderChips();
+  document.getElementById("searchInput").addEventListener("input", renderCards);
+  document.getElementById("onlyAvailBtn").addEventListener("click", function() {
+    onlyAvail = !onlyAvail;
+    this.classList.toggle("active", onlyAvail);
     renderCards();
   });
-});
 
-onlyAvailBtn.addEventListener("click", () => {
-  onlyAvailable = !onlyAvailable;
-  onlyAvailBtn.classList.toggle("active", onlyAvailable);
-  renderCards();
-});
-
-searchInput.addEventListener("input", (e) => {
-  searchQuery = e.target.value;
-  renderCards();
-});
-
-renderSpotlight();
-renderChips();
-renderCards();
-loadFromGoogleSheet();
+  initApp();
 </script>
 </body>
 </html>
