@@ -904,8 +904,12 @@ window.jumpToItem = function(sec, name) {
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.sec === sec));
   if (typeof renderCategories === "function") renderCategories();
   renderCards();
-  document.getElementById("cardsGrid").scrollIntoView({ behavior: "smooth", block: "start" });
+
+  const cards = Array.from(document.querySelectorAll("#cardsGrid .card"));
+  const targetCard = cards.find(c => c.querySelector(".card-title")?.textContent.trim() === name) || document.getElementById("cardsGrid");
+  targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
 };
+
 
 
 function renderCategories() {
