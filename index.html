@@ -54,6 +54,7 @@
       margin-top: 3px;
     }
     .subtitle .live-dot { color: var(--ok); font-weight: 600; }
+    .subtitle .offline-dot { color: #f87171; font-weight: 600; }
     .header-actions { display: flex; gap: 8px; }
     .btn-tg {
       background: #229ed9;
@@ -69,22 +70,67 @@
     }
     .btn-tg:hover { opacity: 0.92; }
 
-    /* Loader state (prevents flash of stale fallback data) */
-    .loader-box {
+    /* Skeleton View */
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .skeleton-shimmer {
+      background: linear-gradient(90deg, #1e222b 25%, #2a303d 50%, #1e222b 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite linear;
+    }
+    .sk-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .sk-cover { height: 130px; width: 100%; }
+    .sk-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .sk-line { border-radius: 6px; }
+    .sk-line.sm { height: 11px; width: 38%; }
+    .sk-line.title { height: 18px; width: 72%; }
+    .sk-line.desc1 { height: 12px; width: 95%; }
+    .sk-line.desc2 { height: 12px; width: 68%; }
+    .sk-footer {
+      margin-top: 6px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sk-line.specs { height: 12px; width: 42%; }
+    .sk-line.price { height: 20px; width: 28%; }
+
+    /* Error Screen */
+    .error-state {
+      grid-column: 1 / -1;
+      background: var(--surface);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-radius: 16px;
+      padding: 36px 20px;
       text-align: center;
-      padding: 64px 16px;
-      color: var(--muted);
+      margin-top: 8px;
     }
-    .spinner {
-      width: 38px;
-      height: 38px;
-      border: 3px solid var(--border);
-      border-top-color: var(--accent);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      margin: 0 auto 14px;
+    .error-state-icon { font-size: 2.2rem; margin-bottom: 10px; }
+    .error-state-title { font-size: 1.1rem; font-weight: 700; color: #fff; margin-bottom: 6px; }
+    .error-state-desc { font-size: 0.9rem; color: var(--muted); max-width: 420px; margin: 0 auto 18px; }
+    .error-state-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .btn-retry {
+      background: var(--accent);
+      color: #111;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
     }
-    @keyframes spin { to { transform: rotate(360deg); } }
+    .btn-retry:hover { background: var(--accent-hover); }
 
     /* Fresh New Arrivals Spotlight */
     .new-spotlight {
@@ -205,7 +251,7 @@
     .card.is-new { border-color: rgba(239,68,68,0.7); }
     .card.is-out { opacity: 0.52; }
     .card-cover {
-      height: 118px;
+      height: 130px;
       position: relative;
       background: var(--surface-2);
       overflow: hidden;
@@ -227,6 +273,7 @@
       padding: 4px 9px;
       border-radius: 7px;
       border: 1px solid rgba(255,255,255,0.12);
+      z-index: 2;
     }
     .badge-status {
       position: absolute;
@@ -237,6 +284,7 @@
       padding: 4px 9px;
       border-radius: 7px;
       letter-spacing: 0.4px;
+      z-index: 2;
     }
     .badge-new { background: var(--new); color: #fff; }
     .badge-out { background: #374151; color: #d1d5db; }
@@ -273,6 +321,7 @@
     .hours-list { list-style: none; color: var(--muted); }
     .hours-list li { margin-bottom: 4px; }
     .hours-list .closed { color: #f87171; font-weight: 600; }
+    .footer-note { color: var(--muted); font-size: 0.82rem; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
     .footer-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
     .btn-call {
       background: var(--surface-2);
@@ -296,95 +345,106 @@
         <div class="subtitle" id="statusLine">📍 Красноярск, ул. Парусная, 7</div>
       </div>
       <div class="header-actions">
-        <a class="btn-tg" href="https://t.me/+79933618908" target="_blank" rel="noopener">✈️ Предзаказ в ТГ</a>
+        <a class="btn-tg" href="https://t.me/+79933618908" target="_blank" rel="noopener">✈ Предзаказ в ТГ</a>
       </div>
     </div>
   </div>
 </header>
 
 <main class="container">
-  <div id="loaderBox" class="loader-box">
-    <div class="spinner"></div>
-    <div>Загружаем актуальные краны и наличие...</div>
-  </div>
+  <section id="newSpotlight" class="new-spotlight" style="display:none;">
+    <div class="new-spotlight-title">🔥 Свежие новинки сегодня</div>
+    <div id="newStrip" class="new-strip"></div>
+  </section>
 
-  <div id="appContent" style="display:none;">
-    <section id="newSpotlight" class="new-spotlight" style="display:none;">
-      <div class="new-spotlight-title">🔥 Свежие новинки сегодня</div>
-      <div id="newStrip" class="new-strip"></div>
-    </section>
-
-    <div class="controls">
-      <div class="tabs">
-        <button class="tab-btn active" data-tab="Розлив">🍺 Наши краны</button>
-        <button class="tab-btn" data-tab="Топ-закуски">🦑 Топ-закуски</button>
-      </div>
-      <div class="search-row">
-        <input id="searchInput" class="search-input" type="search" placeholder="Поиск по названию или вкусу..." />
-        <button id="onlyAvailBtn" class="only-avail-btn">✓ Только в наличии</button>
-      </div>
-      <div id="chipsRow" class="chips"></div>
+  <div id="controlsBlock" class="controls">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="Розлив">🍺 Наши краны</button>
+      <button class="tab-btn" data-tab="Топ-закуски">🦑 Топ-закуски</button>
     </div>
-
-    <div id="cardsGrid" class="grid"></div>
+    <div class="search-row">
+      <input id="searchInput" class="search-input" type="search" placeholder="Поиск по названию или вкусу..." />
+      <button id="onlyAvailBtn" class="only-avail-btn">✓ Только в наличии</button>
+    </div>
+    <div id="chipsRow" class="chips"></div>
   </div>
+
+  <div id="cardsGrid" class="grid"></div>
 
   <footer>
     <div class="footer-grid">
       <div>
-        <h3>📍 Mr&amp;Mrs Beer</h3>
-        <p style="color:var(--muted);">г. Красноярск, ул. Парусная, 7</p>
+        <h3>📍 Mr&amp;Mrs Beer • Красноярск, ул. Парусная, 7</h3>
+        <p style="color:var(--muted);">Цены на розлив указаны за 1 литр (без учёта тары), на весовые снеки и деликатесы — за 100 г.</p>
         <div class="footer-btns">
-          <a class="btn-tg" href="https://t.me/+79933618908" target="_blank" rel="noopener">Написать в Telegram</a>
-          <a class="btn-call" href="tel:+79933618908">📞 +7 993 361-89-08</a>
+          <a class="btn-tg" href="https://t.me/+79933618908" target="_blank" rel="noopener">✈ Написать в Telegram (предзаказ)</a>
+          <a class="btn-call" href="tel:+79933618908">📞 +7 (993) 361-89-08</a>
         </div>
       </div>
       <div>
         <h3>🕒 График работы</h3>
         <ul class="hours-list">
-          <li class="closed">Пн: выходной</li>
-          <li>Вт – Чт: 14:00 – 21:00</li>
-          <li>Пт – Сб: 11:00 – 22:00</li>
-          <li>Вс: 12:00 – 22:00</li>
+          <li class="closed">Понедельник: Выходной</li>
+          <li>Вторник — Четверг: 14:00 – 21:00</li>
+          <li>Пятница — Суббота: 11:00 – 22:00</li>
+          <li>Воскресенье: 12:00 – 22:00</li>
         </ul>
       </div>
     </div>
+    <div class="footer-note">🎁 Копите и списывайте бонусы на кассе через наш Telegram-бот «БонусПлюс».</div>
   </footer>
 </main>
 
 <script>
-  // Вставь сюда опубликованную CSV-ссылку из Google Таблицы в одну сплошную строку:
-  const GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSlcRH4M0Nbbc-tmUSxOMJzMDbnrLIpWsj_KyB_oFrOGo7JJDAi4TZm7pwDsz28-U2_dDdymFPDrYBU/pub?gid=761338646&single=true&output=csv";";
-
-  // Запасной каталог на случай полного отсутствия интернета (без устаревших статусов)
-  const FALLBACK_CATALOG = [
-    { section: "Розлив", tap: "Кран 1", name: "Blass", style: "Светлый лагер", filter: "Светлое", desc: "Лёгкий освежающий светлый лагер с мягкой хмелевой горчинкой.", abv: "4.5%", og: "11%", price: "190 ₽ / л", status: "В наличии", icon: "lager", image: "" },
-    { section: "Розлив", tap: "Кран 2", name: "Васька Светлое", style: "Классический лагер", filter: "Светлое", desc: "Сбалансированное светлое пиво с чистым солодовым вкусом.", abv: "4.7%", og: "12%", price: "255 ₽ / л", status: "В наличии", icon: "lager", image: "" },
-    { section: "Розлив", tap: "Кран 3", name: "Васька Пшеничное", style: "Пшеничное нефильтрованное", filter: "Пшеничное", desc: "Мягкое пшеничное пиво с нотками банана и гвоздики.", abv: "5.0%", og: "12.5%", price: "255 ₽ / л", status: "В наличии", icon: "wheat", image: "" },
-    { section: "Розлив", tap: "Кран 4", name: "Васька Чёрное", style: "Тёмный лагер", filter: "Тёмное", desc: "Лёгкое тёмное пиво с карамельно-шоколадным послевкусием.", abv: "4.5%", og: "12%", price: "255 ₽ / л", status: "В наличии", icon: "dark", image: "" },
-    { section: "Розлив", tap: "Кран 5", name: "Абаканское", style: "Сибирский лагер", filter: "Светлое", desc: "Классический свежий лагер с лёгкой горчинкой.", abv: "4.8%", og: "12%", price: "220 ₽ / л", status: "В наличии", icon: "lager", image: "" },
-    { section: "Розлив", tap: "Кран 6", name: "Томское фирменное", style: "Светлый лагер", filter: "Светлое", desc: "Мягкий томский лагер с приятной солодовой сладостью.", abv: "4.5%", og: "11%", price: "220 ₽ / л", status: "В наличии", icon: "lager", image: "" },
-    { section: "Розлив", tap: "Кран 7", name: "Крюгер 1876", style: "Светлый лагер", filter: "Светлое", desc: "Традиционный светлый лагер с насыщенным зерновым вкусом.", abv: "5.0%", og: "12%", price: "220 ₽ / л", status: "В наличии", icon: "lager", image: "" },
-    { section: "Розлив", tap: "Кран 8", name: "Жигулёвское", style: "Светлый лагер", filter: "Светлое", desc: "Знакомая классика с лёгкой хмелевой сухостью.", abv: "4.5%", og: "11%", price: "210 ₽ / л", status: "В наличии", icon: "lager", image: "" },
-    { section: "Розлив", tap: "Кран 9", name: "Kruzhkovec Чешское", style: "Чешский пилснер", filter: "Светлое", desc: "Пиво с выраженным жатецким хмелем и плотной пеной.", abv: "4.9%", og: "12%", price: "325 ₽ / л", status: "В наличии", icon: "lager", image: "" },
-    { section: "Розлив", tap: "Кран 10", name: "Kruzhkovec Пшеничное", style: "Вайцен", filter: "Пшеничное", desc: "Освежающее нефильтрованное пшеничное с фруктовым ароматом.", abv: "5.1%", og: "12.5%", price: "325 ₽ / л", status: "В наличии", icon: "wheat", image: "" },
-    { section: "Розлив", tap: "Кран 11", name: "Хмель и порядок", style: "Светлый лагер", filter: "Светлое", desc: "Ароматный хмелевой лагер с чистым сухим финишем.", abv: "4.9%", og: "12%", price: "345 ₽ / л", status: "В наличии", icon: "lager", image: "" },
-    { section: "Розлив", tap: "Кран 12", name: "Lager Понедельник", style: "Крафтовый лагер", filter: "Светлое", desc: "Питкий хмелевой лагер для лёгкого старта недели.", abv: "4.8%", og: "12%", price: "370 ₽ / л", status: "В наличии", icon: "lager", image: "" },
-    { section: "Розлив", tap: "Кран 13", name: "Weizen Вторник", style: "Немецкий вайцен", filter: "Пшеничное", desc: "Бархатное пшеничное пиво с ярким профилем спелого банана.", abv: "5.2%", og: "13%", price: "370 ₽ / л", status: "В наличии", icon: "wheat", image: "" },
-    { section: "Розлив", tap: "Кран 14", name: "Ostrovica IPA", style: "India Pale Ale", filter: "Крафт", desc: "Яркий крафтовый IPA с нотами тропических фруктов, грейпфрута и хвои.", abv: "6.5%", og: "16%", price: "570 ₽ / л", status: "В наличии", icon: "ipa", image: "" },
-    { section: "Розлив", tap: "Свободный кран", name: "Балтика Brew Заводной Крик", style: "Вишнёвый эль", filter: "Фруктовое", desc: "Сладковато-терпкий вишнёвый эль с нотками косточки и ванили.", abv: "5.1%", og: "13%", price: "320 ₽ / л", status: "Закончилось", icon: "cherry", image: "" },
-    { section: "Топ-закуски", tap: "Витрина 1", name: "Щупальца кальмара вяленые", style: "Премиум морепродукты", filter: "Рыба и море", desc: "Натуральные плотные щупальца без лишней влаги.", abv: "—", og: "—", price: "725 ₽ / 100 г", status: "Новинка", icon: "squid", image: "" },
-    { section: "Топ-закуски", tap: "Витрина 1", name: "Вобла вяленая с икрой", style: "Классика к пенному", filter: "Рыба и море", desc: "Отборная икряная тушка идеального посола.", abv: "—", og: "—", price: "300 ₽ / 100 г", status: "В наличии", icon: "fish", image: "" },
-    { section: "Топ-закуски", tap: "Витрина 1", name: "Хариус вяленый", style: "Сибирский деликатес", filter: "Рыба и море", desc: "Нежное жирное мясо северной рыбы.", abv: "—", og: "—", price: "350 ₽ / 100 г", status: "В наличии", icon: "fish", image: "" },
-    { section: "Топ-закуски", tap: "Витрина 2", name: "Оленина сыровяленая", style: "Сибирское мясо", filter: "Мясо и сыр", desc: "Фирменная таёжная оленина со специями.", abv: "—", og: "—", price: "265 ₽ / 100 г", status: "В наличии", icon: "meat", image: "" },
-    { section: "Топ-закуски", tap: "Витрина 2", name: "Карпаччо из птицы / мяса", style: "Мясной снек", filter: "Мясо и сыр", desc: "Тонкие пряные ломтики вяленого мяса.", abv: "—", og: "—", price: "220 ₽ / 100 г", status: "В наличии", icon: "meat", image: "" },
-    { section: "Топ-закуски", tap: "Витрина 2", name: "Сырные шарики копчёные", style: "Сырная закуска", filter: "Мясо и сыр", desc: "Хрустящие воздушные сырные шарики к светлому пиву.", abv: "—", og: "—", price: "220 ₽ / 100 г", status: "В наличии", icon: "cheese", image: "" }
-  ];
+  const GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSlcRH4M0Nbbc-tmUSxOMJzMDbnrLIpWsj_KyB_oFrOGo7JJDAi4TZm7pwDsz28-U2_dDdymFPDrYBU/pub?gid=761338646&single=true&output=csv";
 
   let catalog = [];
   let activeTab = "Розлив";
   let activeFilter = "Все";
   let onlyAvail = false;
+
+  function renderSkeleton(count = 6) {
+    document.getElementById("controlsBlock").style.display = "flex";
+    const grid = document.getElementById("cardsGrid");
+    const chipsRow = document.getElementById("chipsRow");
+    chipsRow.innerHTML = Array.from({ length: 4 }).map(() =>
+      `<div class="chip skeleton-shimmer" style="width:76px;height:30px;border:none;"></div>`
+    ).join("");
+
+    grid.innerHTML = Array.from({ length: count }).map(() => `
+      <div class="sk-card" aria-hidden="true">
+        <div class="sk-cover skeleton-shimmer"></div>
+        <div class="sk-body">
+          <div class="sk-line sm skeleton-shimmer"></div>
+          <div class="sk-line title skeleton-shimmer"></div>
+          <div class="sk-line desc1 skeleton-shimmer"></div>
+          <div class="sk-line desc2 skeleton-shimmer"></div>
+          <div class="sk-footer">
+            <div class="sk-line specs skeleton-shimmer"></div>
+            <div class="sk-line price skeleton-shimmer"></div>
+          </div>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function renderErrorState() {
+    document.getElementById("newSpotlight").style.display = "none";
+    document.getElementById("controlsBlock").style.display = "none";
+    const grid = document.getElementById("cardsGrid");
+    grid.innerHTML = `
+      <div class="error-state">
+        <div class="error-state-icon">📡</div>
+        <div class="error-state-title">Не удалось загрузить актуальные краны</div>
+        <div class="error-state-desc">Проверьте подключение к интернету и попробуйте обновить страницу или уточните наличие сортов напрямую в Telegram.</div>
+        <div class="error-state-actions">
+          <button id="retryBtn" class="btn-retry">🔄 Попробовать снова</button>
+          <a class="btn-tg" href="https://t.me/+79933618908" target="_blank" rel="noopener">✈ Написать в Telegram</a>
+        </div>
+      </div>
+    `;
+    document.getElementById("retryBtn").addEventListener("click", initApp);
+  }
 
   function normalizeDriveUrl(url) {
     if (!url) return "";
@@ -397,29 +457,152 @@
   }
 
   function getArtworkSVG(type) {
-    const palettes = {
-      lager: ["#f59e0b", "#78350f", "🍺"],
-      wheat: ["#fbbf24", "#92400e", "🌾"],
-      amber: ["#ea580c", "#7c2d12", "琥"],
-      dark: ["#4b5563", "#111827", "🖤"],
-      ipa: ["#10b981", "#064e3b", "🌿"],
-      cherry: ["#e11d48", "#881337", "🍒"],
-      lemonade: ["#eab308", "#713f12", "🍋"],
-      fish: ["#38bdf8", "#0c4a6e", "🐟"],
-      redfish: ["#fb7185", "#881337", "🍣"],
-      squid: ["#f472b6", "#831843", "🦑"],
-      meat: ["#ef4444", "#7f1d1d", "🥩"],
-      cheese: ["#facc15", "#854d0e", "🧀"],
-      bread: ["#d97706", "#78350f", "🥖"]
+    const t = (type || "lager").toLowerCase();
+    const configs = {
+      lager: {
+        bg1: "#4a2f08", bg2: "#161920", accent: "#f59e0b",
+        art: `
+          <rect x="275" y="34" width="46" height="72" rx="7" fill="#f59e0b"/>
+          <path d="M321 46 h14 a9 9 0 0 1 9 9 v24 a9 9 0 0 1 -9 9 h-14" fill="none" stroke="#f59e0b" stroke-width="6"/>
+          <path d="M271 36 c0 -11 12 -15 21 -11 c6 -7 18 -7 24 0 c9 -3 17 3 15 13 z" fill="#fffbeb"/>
+          <circle cx="290" cy="78" r="3" fill="#fef3c7" opacity="0.6"/>
+          <circle cx="304" cy="60" r="3.5" fill="#fef3c7" opacity="0.5"/>
+          <circle cx="297" cy="92" r="2.5" fill="#fef3c7" opacity="0.6"/>
+        `
+      },
+      wheat: {
+        bg1: "#4d330a", bg2: "#161920", accent: "#fbbf24",
+        art: `
+          <rect x="275" y="34" width="46" height="72" rx="7" fill="#fbbf24"/>
+          <path d="M321 46 h14 a9 9 0 0 1 9 9 v24 a9 9 0 0 1 -9 9 h-14" fill="none" stroke="#fbbf24" stroke-width="6"/>
+          <path d="M271 36 c0 -11 12 -15 21 -11 c6 -7 18 -7 24 0 c9 -3 17 3 15 13 z" fill="#ffffff"/>
+          <line x1="291" y1="50" x2="291" y2="94" stroke="#fef3c7" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+          <line x1="305" y1="50" x2="305" y2="94" stroke="#fef3c7" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+        `
+      },
+      amber: {
+        bg1: "#4d1e08", bg2: "#161920", accent: "#ea580c",
+        art: `
+          <rect x="275" y="34" width="46" height="72" rx="7" fill="#d97706"/>
+          <path d="M321 46 h14 a9 9 0 0 1 9 9 v24 a9 9 0 0 1 -9 9 h-14" fill="none" stroke="#d97706" stroke-width="6"/>
+          <path d="M271 36 c0 -11 12 -15 21 -11 c6 -7 18 -7 24 0 c9 -3 17 3 15 13 z" fill="#ffedd5"/>
+          <circle cx="294" cy="70" r="3" fill="#fed7aa" opacity="0.5"/>
+          <circle cx="306" cy="84" r="3.5" fill="#fed7aa" opacity="0.45"/>
+        `
+      },
+      dark: {
+        bg1: "#272030", bg2: "#12141a", accent: "#a855f7",
+        art: `
+          <rect x="275" y="34" width="46" height="72" rx="7" fill="#1e1b26" stroke="#8b5cf6" stroke-width="2.5"/>
+          <path d="M321 46 h14 a9 9 0 0 1 9 9 v24 a9 9 0 0 1 -9 9 h-14" fill="none" stroke="#8b5cf6" stroke-width="5.5"/>
+          <path d="M271 36 c0 -11 12 -15 21 -11 c6 -7 18 -7 24 0 c9 -3 17 3 15 13 z" fill="#f3e8ff"/>
+        `
+      },
+      ipa: {
+        bg1: "#0f3828", bg2: "#14181e", accent: "#10b981",
+        art: `
+          <path d="M312 22 C290 36 280 60 293 86 C303 102 321 102 331 86 C344 60 334 36 312 22 Z" fill="#10b981"/>
+          <path d="M293 54 Q312 68 331 54" fill="none" stroke="#064e3b" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M291 72 Q312 86 333 72" fill="none" stroke="#064e3b" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M299 38 Q312 48 325 38" fill="none" stroke="#064e3b" stroke-width="3" stroke-linecap="round"/>
+        `
+      },
+      cherry: {
+        bg1: "#4a0e20", bg2: "#16141a", accent: "#f43f5e",
+        art: `
+          <path d="M294 74 Q306 40 326 24 Q328 48 336 72" fill="none" stroke="#4ade80" stroke-width="4" stroke-linecap="round"/>
+          <ellipse cx="336" cy="29" rx="14" ry="7" transform="rotate(-20 336 29)" fill="#4ade80"/>
+          <circle cx="292" cy="82" r="19" fill="#e11d48"/>
+          <circle cx="335" cy="80" r="19" fill="#be123c"/>
+          <circle cx="286" cy="75" r="4.5" fill="#fecdd3" opacity="0.75"/>
+          <circle cx="329" cy="73" r="4.5" fill="#fecdd3" opacity="0.75"/>
+        `
+      },
+      lemonade: {
+        bg1: "#423809", bg2: "#16181c", accent: "#facc15",
+        art: `
+          <circle cx="312" cy="65" r="38" fill="#facc15"/>
+          <circle cx="312" cy="65" r="30" fill="#fef08a"/>
+          <line x1="312" y1="35" x2="312" y2="95" stroke="#eab308" stroke-width="3"/>
+          <line x1="282" y1="65" x2="342" y2="65" stroke="#eab308" stroke-width="3"/>
+          <line x1="291" y1="44" x2="333" y2="86" stroke="#eab308" stroke-width="3"/>
+          <line x1="333" y1="44" x2="291" y2="86" stroke="#eab308" stroke-width="3"/>
+        `
+      },
+      fish: {
+        bg1: "#0e334a", bg2: "#14181f", accent: "#38bdf8",
+        art: `
+          <path d="M254 65 Q296 28 344 65 Q296 102 254 65 Z" fill="#38bdf8"/>
+          <polygon points="340,65 368,43 363,65 368,87" fill="#0284c7"/>
+          <circle cx="275" cy="60" r="4.5" fill="#0f172a"/>
+          <path d="M295 47 Q304 65 295 83" fill="none" stroke="#0c4a6e" stroke-width="3"/>
+        `
+      },
+      redfish: {
+        bg1: "#4a1924", bg2: "#16141a", accent: "#fb7185",
+        art: `
+          <path d="M254 65 Q296 28 344 65 Q296 102 254 65 Z" fill="#fb7185"/>
+          <polygon points="340,65 368,43 363,65 368,87" fill="#e11d48"/>
+          <circle cx="275" cy="60" r="4.5" fill="#0f172a"/>
+          <path d="M295 47 Q304 65 295 83" fill="none" stroke="#881337" stroke-width="3"/>
+        `
+      },
+      squid: {
+        bg1: "#471633", bg2: "#16141a", accent: "#f472b6",
+        art: `
+          <path d="M284 66 L312 22 L340 66 Z" fill="#f472b6"/>
+          <path d="M293 66 Q282 88 291 105" fill="none" stroke="#f472b6" stroke-width="5.5" stroke-linecap="round"/>
+          <path d="M306 66 Q304 90 308 107" fill="none" stroke="#ec4899" stroke-width="5.5" stroke-linecap="round"/>
+          <path d="M318 66 Q320 90 316 107" fill="none" stroke="#ec4899" stroke-width="5.5" stroke-linecap="round"/>
+          <path d="M331 66 Q342 88 333 105" fill="none" stroke="#f472b6" stroke-width="5.5" stroke-linecap="round"/>
+          <circle cx="304" cy="53" r="3.5" fill="#111827"/>
+          <circle cx="320" cy="53" r="3.5" fill="#111827"/>
+        `
+      },
+      meat: {
+        bg1: "#4a1515", bg2: "#161418", accent: "#ef4444",
+        art: `
+          <path d="M266 69 C264 41 294 28 326 35 C354 41 360 69 343 88 C326 105 268 97 266 69 Z" fill="#dc2626"/>
+          <path d="M275 69 C274 47 298 37 324 43 C345 48 350 69 337 83 C323 97 276 90 275 69 Z" fill="none" stroke="#fecaca" stroke-width="2.5" opacity="0.65"/>
+          <circle cx="303" cy="65" r="10.5" fill="#fef2f2"/>
+        `
+      },
+      cheese: {
+        bg1: "#473308", bg2: "#161618", accent: "#facc15",
+        art: `
+          <polygon points="266,90 316,32 358,90" fill="#facc15"/>
+          <circle cx="308" cy="71" r="7.5" fill="#ca8a04"/>
+          <circle cx="329" cy="77" r="5.5" fill="#ca8a04"/>
+          <circle cx="318" cy="56" r="4.5" fill="#ca8a04"/>
+        `
+      },
+      bread: {
+        bg1: "#42260a", bg2: "#161518", accent: "#d97706",
+        art: `
+          <rect x="270" y="42" width="80" height="46" rx="12" fill="#d97706"/>
+          <line x1="291" y1="50" x2="285" y2="80" stroke="#fef3c7" stroke-width="4" stroke-linecap="round" opacity="0.75"/>
+          <line x1="312" y1="50" x2="306" y2="80" stroke="#fef3c7" stroke-width="4" stroke-linecap="round" opacity="0.75"/>
+          <line x1="333" y1="50" x2="327" y2="80" stroke="#fef3c7" stroke-width="4" stroke-linecap="round" opacity="0.75"/>
+        `
+      }
     };
-    const [c1, c2, emoji] = palettes[(type || "").toLowerCase()] || ["#f59e0b", "#1f2937", "🍺"];
-    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='400' height='160' viewBox='0 0 400 160'>
-      <defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>
-        <stop offset='0%' stop-color='${c1}' stop-opacity='0.35'/>
-        <stop offset='100%' stop-color='${c2}' stop-opacity='0.85'/>
-      </linearGradient></defs>
-      <rect width='400' height='160' fill='url(#g)'/>
-      <text x='50%' y='56%' dominant-baseline='middle' text-anchor='middle' font-size='48'>${emoji}</text>
+
+    const cfg = configs[t] || configs.lager;
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='400' height='130' viewBox='0 0 400 130'>
+      <defs>
+        <linearGradient id='bg' x1='0' y1='0' x2='1' y2='1'>
+          <stop offset='0%' stop-color='${cfg.bg1}'/>
+          <stop offset='100%' stop-color='${cfg.bg2}'/>
+        </linearGradient>
+        <radialGradient id='glow' cx='0.78' cy='0.5' r='0.48'>
+          <stop offset='0%' stop-color='${cfg.accent}' stop-opacity='0.3'/>
+          <stop offset='100%' stop-color='${cfg.accent}' stop-opacity='0'/>
+        </radialGradient>
+      </defs>
+      <rect width='400' height='130' fill='url(#bg)'/>
+      <rect width='400' height='130' fill='url(#glow)'/>
+      <circle cx='34' cy='106' r='56' fill='${cfg.accent}' opacity='0.06'/>
+      ${cfg.art}
     </svg>`;
     return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
   }
@@ -432,12 +615,8 @@
       if (ch === '"' && inQuotes && next === '"') { cur += '"'; i++; }
       else if (ch === '"') { inQuotes = !inQuotes; }
       else if (ch === ',' && !inQuotes) { row.push(cur.trim()); cur = ""; }
-      else if ((ch === '
-' || ch === '
-') && !inQuotes) {
-        if (ch === '
-' && next === '
-') i++;
+      else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+        if (ch === '\r' && next === '\n') i++;
         row.push(cur.trim());
         if (row.some(cell => cell !== "")) rows.push(row);
         row = []; cur = "";
@@ -449,21 +628,26 @@
     }
     if (rows.length < 2) return [];
     return rows.slice(1).map(r => {
-      const secRaw = (r[0] || "Розлив").trim();
-      const section = (secRaw === "Розлив") ? "Розлив" : "Топ-закуски";
+      const secRaw = (r[0] || "").trim().toLowerCase();
+      const section = (secRaw === "beer" || secRaw === "розлив") ? "Розлив" : "Топ-закуски";
+      const priceVal = (r[5] || "").trim();
+      const unitVal = (r[6] || "").trim();
+      const fullPrice = priceVal
+        ? (priceVal.includes("₽") ? priceVal : `${priceVal} ₽${unitVal ? " " + unitVal : ""}`)
+        : "";
       return {
         section,
         tap: r[1] || "",
         name: r[2] || "",
         style: r[3] || "",
         filter: r[4] || (section === "Розлив" ? "Светлое" : "Закуски"),
-        desc: r[5] || "",
-        abv: r[6] || "—",
-        og: r[7] || "—",
-        price: r[8] || "",
+        price: fullPrice,
+        abv: r[7] || "—",
+        og: r[8] || "—",
         status: r[9] || "В наличии",
         icon: r[10] || "lager",
-        image: normalizeDriveUrl(r[11] || "")
+        image: normalizeDriveUrl(r[11] || ""),
+        desc: r[12] || ""
       };
     }).filter(item => item.name);
   }
@@ -481,7 +665,7 @@
     const strip = document.getElementById("newStrip");
     if (!news.length) { box.style.display = "none"; return; }
     box.style.display = "block";
-    strip.innerHTML = news.map((item, idx) => `
+    strip.innerHTML = news.map(item => `
       <div class="new-mini-card" data-sec="${item.section}" data-name="${item.name.replace(/"/g, '&quot;')}">
         <div class="new-mini-head"><span>${item.tap || item.section}</span><span style="color:#f87171;font-weight:700;">NEW</span></div>
         <div class="new-mini-name">${item.name}</div>
@@ -539,7 +723,7 @@
       const imgSrc = item.image || fallbackSvg;
       const specsHtml = item.section === "Розлив"
         ? `Алко: <b>${item.abv}</b> • Плотн.: <b>${item.og}</b>`
-        : `${item.filter}`;
+        : `${item.abv} • ${item.og}`;
 
       return `
         <article class="card ${isNew ? 'is-new' : ''} ${isOut ? 'is-out' : ''}" data-name="${item.name.replace(/"/g, '&quot;')}">
@@ -564,35 +748,40 @@
   }
 
   async function initApp() {
-    const loader = document.getElementById("loaderBox");
-    const app = document.getElementById("appContent");
     const statusLine = document.getElementById("statusLine");
 
-    if (GOOGLE_SHEET_CSV_URL && GOOGLE_SHEET_CSV_URL.startsWith("http")) {
-      try {
-        const sep = GOOGLE_SHEET_CSV_URL.includes("?") ? "&" : "?";
-        const res = await fetch(GOOGLE_SHEET_CSV_URL + sep + "_ts=" + Date.now(), { cache: "no-store" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const csvText = await res.text();
-        const parsed = parseCSV(csvText);
-        if (parsed.length > 0) {
-          catalog = parsed;
-          statusLine.innerHTML = '📍 ул. Парусная, 7 • <span class="live-dot">обновлено онлайн</span>';
-        } else {
-          catalog = FALLBACK_CATALOG;
-        }
-      } catch (e) {
-        catalog = FALLBACK_CATALOG;
-      }
-    } else {
-      catalog = FALLBACK_CATALOG;
-    }
+    statusLine.innerHTML = '📍 ул. Парусная, 7 • <span style="color:var(--muted);">проверяем наличие...</span>';
+    renderSkeleton(6);
 
-    loader.style.display = "none";
-    app.style.display = "block";
-    renderSpotlight();
-    renderChips();
-    renderCards();
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
+
+    try {
+      const sep = GOOGLE_SHEET_CSV_URL.includes("?") ? "&" : "?";
+      const res = await fetch(GOOGLE_SHEET_CSV_URL + sep + "_ts=" + Date.now(), {
+        cache: "no-store",
+        signal: controller.signal
+      });
+      clearTimeout(timer);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const csvText = await res.text();
+      const parsed = parseCSV(csvText);
+      if (parsed.length > 0) {
+        catalog = parsed;
+        statusLine.innerHTML = '📍 ул. Парусная, 7 • <span class="live-dot">обновлено онлайн</span>';
+        document.getElementById("controlsBlock").style.display = "flex";
+        renderSpotlight();
+        renderChips();
+        renderCards();
+      } else {
+        throw new Error("Empty CSV");
+      }
+    } catch (e) {
+      clearTimeout(timer);
+      catalog = [];
+      statusLine.innerHTML = '📍 ул. Парусная, 7 • <span class="offline-dot">ошибка загрузки</span>';
+      renderErrorState();
+    }
   }
 
   document.querySelectorAll(".tab-btn").forEach(btn => {
