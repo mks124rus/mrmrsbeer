@@ -92,7 +92,7 @@
     .sk-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
     .sk-line { border-radius: 6px; }
     .sk-line.sm { height: 11px; width: 38%; }
-    .sk-line.title { height: 18px; width: 72%; }
+    .sk-line.title { height: 22px; width: 85%; }
     .sk-line.desc1 { height: 12px; width: 95%; }
     .sk-line.desc2 { height: 12px; width: 68%; }
     .sk-footer {
@@ -100,11 +100,9 @@
       padding-top: 10px;
       border-top: 1px solid var(--border);
       display: flex;
-      justify-content: space-between;
-      align-items: center;
+      gap: 8px;
     }
-    .sk-line.specs { height: 12px; width: 42%; }
-    .sk-line.price { height: 20px; width: 28%; }
+    .sk-line.specs { height: 12px; width: 55%; }
 
     /* Error Screen */
     .error-state {
@@ -290,7 +288,31 @@
     .badge-out { background: #374151; color: #d1d5db; }
     .card-body { padding: 14px; flex: 1; display: flex; flex-direction: column; }
     .card-style { font-size: 0.76rem; color: var(--accent); font-weight: 600; text-transform: uppercase; }
-    .card-title { font-size: 1.05rem; font-weight: 700; margin: 4px 0 6px; color: #fff; }
+    .card-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 5px 0 8px;
+    }
+    .card-title {
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.28;
+    }
+    .price-pill {
+      flex-shrink: 0;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fbbf24;
+      font-size: 0.88rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 8px;
+      white-space: nowrap;
+      line-height: 1.2;
+    }
     .card-desc { font-size: 0.86rem; color: var(--muted); flex: 1; }
     .card-meta {
       margin-top: 12px;
@@ -301,7 +323,6 @@
       align-items: center;
     }
     .specs { font-size: 0.8rem; color: var(--muted); }
-    .price { font-size: 1.12rem; font-weight: 800; color: var(--accent); }
 
     /* Footer */
     footer {
@@ -421,7 +442,6 @@
           <div class="sk-line desc2 skeleton-shimmer"></div>
           <div class="sk-footer">
             <div class="sk-line specs skeleton-shimmer"></div>
-            <div class="sk-line price skeleton-shimmer"></div>
           </div>
         </div>
       </div>
@@ -735,11 +755,13 @@
           </div>
           <div class="card-body">
             <div class="card-style">${item.style}</div>
-            <h2 class="card-title">${item.name}</h2>
+            <div class="card-title-row">
+              <h2 class="card-title">${item.name}</h2>
+              ${item.price ? `<span class="price-pill">${item.price}</span>` : ''}
+            </div>
             <p class="card-desc">${item.desc}</p>
             <div class="card-meta">
               <div class="specs">${specsHtml}</div>
-              <div class="price">${item.price}</div>
             </div>
           </div>
         </article>
@@ -750,7 +772,7 @@
   async function initApp() {
     const statusLine = document.getElementById("statusLine");
 
-    statusLine.innerHTML = '📍 ул. Парусная, 7 • <span style="color:var(--muted);">проверяем наличие...</span>';
+    statusLine.innerHTML = '📍 Красноярск, ул. Парусная, 7 • <span style="color:var(--muted);">проверяем наличие...</span>';
     renderSkeleton(6);
 
     const controller = new AbortController();
@@ -768,7 +790,7 @@
       const parsed = parseCSV(csvText);
       if (parsed.length > 0) {
         catalog = parsed;
-        statusLine.innerHTML = '📍 ул. Парусная, 7 • <span class="live-dot">обновлено онлайн</span>';
+        statusLine.innerHTML = '📍 Красноярск, ул. Парусная, 7 • <span class="live-dot">обновлено онлайн</span>';
         document.getElementById("controlsBlock").style.display = "flex";
         renderSpotlight();
         renderChips();
@@ -779,7 +801,7 @@
     } catch (e) {
       clearTimeout(timer);
       catalog = [];
-      statusLine.innerHTML = '📍 ул. Парусная, 7 • <span class="offline-dot">ошибка загрузки</span>';
+      statusLine.innerHTML = '📍 Красноярск, ул. Парусная, 7 • <span class="offline-dot">ошибка загрузки</span>';
       renderErrorState();
     }
   }
