@@ -5,6 +5,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Mr&Mrs Beer — Краны и деликатесы</title>
 <style>
+  .scroll-top-btn {
+  position: fixed;
+  right: 16px;
+  bottom: 20px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(26, 29, 36, 0.92);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #f59e0b;
+  font-size: 20px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 95;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(10px);
+  transition: opacity 0.2s ease, transform 0.2s ease, bottom 0.2s ease;
+}
+.scroll-top-btn.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.scroll-top-btn.with-cart {
+  bottom: 84px;
+}
+
   :root {
     --bg: #111315;
     --card: #1a1d21;
@@ -1158,5 +1190,25 @@ updateOpenStatus();
 setInterval(updateOpenStatus, 60000);
 initApp();
 </script>
+
+  <button id="scrollTopBtn" class="scroll-top-btn" aria-label="Наверх">↑</button>
+<script>
+  (function() {
+    const btn = document.getElementById("scrollTopBtn");
+    const cartBar = document.getElementById("cartBar");
+    function syncScrollBtn() {
+      btn.classList.toggle("visible", window.scrollY > 350);
+      btn.classList.toggle("with-cart", !!(cartBar && cartBar.classList.contains("visible")));
+    }
+    window.addEventListener("scroll", syncScrollBtn, { passive: true });
+    if (cartBar) {
+      new MutationObserver(syncScrollBtn).observe(cartBar, { attributes: true, attributeFilter: ["class"] });
+    }
+    btn.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  })();
+</script>
+
 </body>
 </html>
