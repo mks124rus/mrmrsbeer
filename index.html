@@ -898,12 +898,15 @@ function renderSpotlight() {
 window.jumpToItem = function(sec, name) {
   currentSection = sec;
   currentCategory = "Все";
-  searchQuery = name;
-  document.getElementById("searchInput").value = name;
-  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.section === sec));
-  renderCategories();
+  searchQuery = "";
+  const searchEl = document.getElementById("searchInput");
+  if (searchEl) searchEl.value = "";
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.sec === sec));
+  if (typeof renderCategories === "function") renderCategories();
   renderCards();
+  document.getElementById("cardsGrid").scrollIntoView({ behavior: "smooth", block: "start" });
 };
+
 
 function renderCategories() {
   const chipsBox = document.getElementById("categoryChips");
