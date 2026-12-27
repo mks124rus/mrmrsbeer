@@ -6,99 +6,25 @@
 <title>Mr&Mrs Beer — Табло кранов и деликатесов</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; touch-action: manipulation; }
-/* === iOS / Apple Store Style (Светлая и Тёмная темы) === */
-:root {
-  --bg: #0b0b0d;
-  --card: #1c1c1e;
-  --card-hover: #2c2c2e;
-  --border: rgba(255, 255, 255, 0.09);
-  --text: #f5f5f7;
-  --muted: #8e8e93;
-  --amber: #ff9f0a;
-  --amber-soft: rgba(255, 159, 10, 0.16);
-  --red: #ff453a;
-  --green: #30d158;
-  --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-  --glass: rgba(28, 28, 30, 0.78);
-}
-
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) {
-    --bg: #f2f2f7;
-    --card: #ffffff;
-    --card-hover: #f9f9fb;
-    --border: rgba(0, 0, 0, 0.05);
-    --text: #1c1c1e;
-    --muted: #6e6e73;
-    --amber: #e68600;
-    --amber-soft: rgba(230, 134, 0, 0.12);
-    --red: #ff3b30;
-    --green: #34c759;
-    --shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
-    --glass: rgba(255, 255, 255, 0.78);
+  :root {
+    --bg: #0f1115;
+    --surface: #181b22;
+    --surface-hover: #1f232c;
+    --border: #2a2f3a;
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+    --amber: #f59e0b;
+    --amber-dark: #d97706;
+    --red: #ef4444;
+    --green: #10b981;
   }
-}
-
-:root[data-theme="light"] {
-  --bg: #f2f2f7;
-  --card: #ffffff;
-  --card-hover: #f9f9fb;
-  --border: rgba(0, 0, 0, 0.05);
-  --text: #1c1c1e;
-  --muted: #6e6e73;
-  --amber: #e68600;
-  --amber-soft: rgba(230, 134, 0, 0.12);
-  --red: #ff3b30;
-  --green: #34c759;
-  --shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
-  --glass: rgba(255, 255, 255, 0.78);
-}
-
-body {
-  background: var(--bg) !important;
-  color: var(--text);
-  transition: background 0.25s ease, color 0.25s ease;
-}
-
-/* Фирменные скругления iOS и мягкие тени */
-.header, .cart-bar {
-  background: var(--glass) !important;
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-}
-
-.card {
-  border-radius: 22px !important;
-  box-shadow: var(--shadow);
-  border: 1px solid var(--border);
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
-}
-
-.price-box {
-  border-radius: 12px !important;
-}
-
-.vol-btn, .tab-btn, .filter-chip, .search-input {
-  border-radius: 14px !important;
-}
-
-.theme-toggle-btn {
-  background: var(--card);
-  border: 1px solid var(--border);
-  color: var(--text);
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  font-size: 17px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: var(--shadow);
-  flex-shrink: 0;
-}
-
-
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    padding-bottom: 96px;
+  }
 
   /* Age gate */
   .age-modal {
@@ -437,7 +363,10 @@ body {
     .card-style { font-size: 11.5px; margin-bottom: 5px; }
     .specs { margin-bottom: 6px; gap: 4px; }
     .spec { font-size: 10px; padding: 1px 6px; }
-    .card-desc { font-size: 12.5px; }
+    .card-desc {
+      font-size: 12px; line-height: 1.35; margin-bottom: 8px;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
     .vol-btn { padding: 6px 4px; font-size: 11.5px; border-radius: 8px; }
   }
 
@@ -575,7 +504,6 @@ body {
       <div id="statusLine" class="brand-sub">📍 Красноярск, ул. Парусная, 7 • проверяем наличие...</div>
       <div id="liveSchedulePill"></div>
     </div>
-   <button id="themeToggleBtn" class="theme-toggle-btn" aria-label="Сменить тему" title="Светлая / Тёмная тема">🌓</button>
     <a class="header-tg" href="https://t.me/+79933618908" target="_blank" rel="noopener">✈ Предзаказ в ТГ</a>
   </div>
 </header>
@@ -759,7 +687,7 @@ body {
     const u = url.trim();
     const m = u.match(/\/d\/([a-zA-Z0-9_-]+)/) || u.match(/[?&]id=([a-zA-Z0-9_-]+)/);
     if (u.includes("drive.google.com") && m) {
-      return "https:" + String.fromCharCode(47, 47) + "lh3." + "googleusercontent.com" + String.fromCharCode(47) + "d" + String.fromCharCode(47) + m[1] + "=w800";
+      return `https://drive.google.com/thumbnail?id=${m[1]}&sz=w600`;
     }
     return u;
   }
@@ -1102,24 +1030,6 @@ body {
   }
 
   initApp();
-</script>
- <script>
-  (function() {
-    const root = document.documentElement;
-    const saved = localStorage.getItem("mrmrs_theme");
-    if (saved) root.setAttribute("data-theme", saved);
-
-    const btn = document.getElementById("themeToggleBtn");
-    if (btn) {
-      btn.addEventListener("click", () => {
-        const isLight = root.getAttribute("data-theme") === "light" ||
-          (!root.getAttribute("data-theme") && window.matchMedia("(prefers-color-scheme: light)").matches);
-        const next = isLight ? "dark" : "light";
-        root.setAttribute("data-theme", next);
-        localStorage.setItem("mrmrs_theme", next);
-      });
-    }
-  })();
 </script>
 </body>
 </html>
